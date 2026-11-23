@@ -1,0 +1,264 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.canvas.Canvas?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.cell.PropertyValueFactory?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane fitToWidth="true" styleClass="page-scroll"
+            xmlns:fx="https://javafx.com/fxml"
+            fx:controller="com.duckos.controllers.cockpit.SimulationCockpitController">
+  <content>
+    <VBox spacing="16" styleClass="page">
+
+      <!-- Configuration and workload row -->
+      <HBox spacing="12" alignment="CENTER_LEFT" styleClass="surface-low panel">
+        <!-- Algorithm Selection -->
+        <HBox spacing="4" styleClass="segmented">
+          <Button fx:id="algorithmAcsBtn" text="ACS Adaptive (Multi-Tier)" onAction="#toggleAcs" />
+          <Button fx:id="algorithmSrtfBtn" text="SJF Preemptive (Shortest Remaining)" onAction="#toggleSrtf" />
+        </HBox>
+
+        <Region HBox.hgrow="ALWAYS" minWidth="12" />
+        
+        <!-- Parameters values -->
+        <Label text="⚙" styleClass="icon-accent" />
+        <Label fx:id="paramBadge" text="Q = 3τ · CS = 1τ · Aging = ⌊Wait/4⌋"
+               styleClass="mono-small" />
+        <Button fx:id="editParamsBtn" text="✎  Edit Parameters" onAction="#editParameters"
+                styleClass="ghost-button" />
+
+        <Region HBox.hgrow="ALWAYS" minWidth="12" />
+
+        <!-- Test Case -->
+        <Label text="Workload:" styleClass="label-caps" />
+        <Button fx:id="workloadTc1Btn" text="TC-01 (CS=0)" onAction="#selectBaseline" />
+        <Button fx:id="workloadTc2Btn" text="● TC-02 (CS=1, Active)" onAction="#selectActive" />
+        <Button fx:id="workloadCustomBtn" text="+  Custom" onAction="#selectCustom" />
+      </HBox>
+
+      <!-- Transport strip -->
+      <VBox spacing="10" styleClass="surface panel">
+        <!-- Control Menu -->
+        <!-- play controls use plain glyphs -->
+        <HBox spacing="12" alignment="CENTER_LEFT">
+          <!-- Play Controls -->
+          <HBox spacing="4" styleClass="segmented">
+            <Button fx:id="btnPrev" text="⏮" onAction="#undoStep" styleClass="icon-button" />
+            <Button fx:id="btnPlay" onAction="#playPause" styleClass="transport-idle">
+              <graphic>
+                <HBox spacing="6" alignment="CENTER_LEFT">
+                  <Label fx:id="playIcon" text="⏸" styleClass="play-icon" />
+                  <Label fx:id="playText" text="HALT" styleClass="transport-label" />
+                </HBox>
+              </graphic>
+            </Button>
+            <Button fx:id="btnNext" text="⏭" onAction="#redoStep" styleClass="icon-button" />
+            <Button fx:id="btnReset" text="↺" onAction="#resetSimulation" styleClass="icon-button danger-hover" />
+          </HBox>
+
+          <!-- Frame Info -->
+          <HBox spacing="8" alignment="CENTER_LEFT" styleClass="clock-pill">
+            <Label text="CLOCK TICK" styleClass="label-caps" />
+            <Label fx:id="clockDisplay" text="T = 11" styleClass="clock-display" />
+            <Label fx:id="clockTotal" text="/ 20 τ" styleClass="mono-small muted" />
+          </HBox>
+          
+          <!-- Speed Controls -->
+          <HBox spacing="6" alignment="CENTER_LEFT" styleClass="clock-pill">
+            <Label text="SPEED" styleClass="label-caps" />
+            <Spinner fx:id="speedInput" prefWidth="74" editable="true" styleClass="speed-input" />
+            <Label text="×" styleClass="mono-small muted" />
+          </HBox>
+
+          <Region HBox.hgrow="ALWAYS" />
+
+          <!-- Final Throughput -->
+          <Label fx:id="throughputLabel" text="Throughput: 0.15 tasks/τ" styleClass="mono-small accent" />
+        </HBox>
+
+        <!-- legend follows the process list -->
+        <HBox fx:id="legendItems" spacing="16" alignment="CENTER_LEFT" styleClass="legend" />
+      </VBox>
+
+      <!-- Gantt horizon -->
+      <VBox spacing="10" styleClass="surface-low panel">
+        <HBox alignment="CENTER_LEFT">
+          <Label text="PHYSICAL EXECUTION TRACK // MULTI-CORE GANTT" styleClass="label-caps" />
+          <Region HBox.hgrow="ALWAYS" />
+        </HBox>
+
+        <!-- ruler follows the generated timeline -->
+        <HBox fx:id="timeRuler" spacing="0" styleClass="time-ruler" />
+
+        <StackPane fx:id="ganttContainer" styleClass="gantt-container" minHeight="48">
+          <HBox fx:id="ganttBlocks" spacing="0" alignment="CENTER_LEFT" styleClass="gantt-blocks" />
+          <Region fx:id="playhead" styleClass="playhead" prefWidth="2" />
+        </StackPane>
+      </VBox>
+
+      <!-- Two-column workspace -->
+      <HBox spacing="16" alignment="TOP_LEFT">
+        <VBox spacing="14" HBox.hgrow="ALWAYS" prefWidth="760" minWidth="520">
+          <!-- Active core -->
+          <HBox spacing="14" alignment="CENTER_LEFT" styleClass="surface panel">
+            <Label text="⇄" styleClass="core-icon" />
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+              <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="ACTIVE CPU CORE 0" styleClass="label-caps" />
+                <Label fx:id="activeCoreStatus" text="CONTEXT SWITCHING" styleClass="status-chip error-chip" />
+              </HBox>
+              <Label fx:id="activeCoreTitle" text="Yielding P3 → Dispatching P1" styleClass="headline" />
+              <Label fx:id="activeCoreDetail" text="Context switch penalty · 1τ" styleClass="mono-small muted" />
+            </VBox>
+            <VBox alignment="CENTER_RIGHT" spacing="4">
+              <Label text="CS PIPELINE OVERHEAD" styleClass="label-caps" />
+              <Label fx:id="csRemaining" text="1.0 τ remaining" styleClass="code-large error" />
+            </VBox>
+          </HBox>
+
+          <!-- Tier 1 -->
+          <VBox spacing="10" styleClass="surface-low panel">
+            <HBox alignment="CENTER_LEFT">
+              <Label text="●" styleClass="dot-primary" />
+              <Label text="Tier 1: High Priority Ready Queue" styleClass="headline" />
+              <Label fx:id="tier1Summary" text="Round Robin (Q = 3τ)" styleClass="mono-small chip" />
+              <Region HBox.hgrow="ALWAYS" />
+              <Label text="Preemptive" styleClass="mono-small muted" />
+            </HBox>
+            <HBox spacing="10">
+              <VBox fx:id="tier1Items" spacing="8" HBox.hgrow="ALWAYS" />
+            </HBox>
+            <HBox spacing="8" alignment="CENTER_LEFT" styleClass="policy-banner">
+              <Label text="↓" styleClass="accent" />
+              <Label fx:id="demotionText" text="Demotion Policy: consuming a full 3τ slice moves the process to Tier 2."
+                     wrapText="true" HBox.hgrow="ALWAYS" styleClass="body-small" />
+            </HBox>
+          </VBox>
+
+          <!-- Tier 2 -->
+          <VBox spacing="10" styleClass="surface-low panel">
+            <HBox alignment="CENTER_LEFT">
+              <Label text="●" styleClass="dot-tertiary" />
+              <Label text="Tier 2: Background Batch Queue" styleClass="headline" />
+              <Label fx:id="tier2Summary" text="Priority + Dynamic Aging" styleClass="mono-small chip" />
+              <Region HBox.hgrow="ALWAYS" />
+              <Label text="Non-Preemptive" styleClass="mono-small muted" />
+            </HBox>
+            <VBox fx:id="tier2Items" spacing="8" />
+            <Label text="Starvation Prevention: P_eff = Base − ⌊Wait_ticks / k⌋"
+                   styleClass="mono-small muted" />
+          </VBox>
+        </VBox>
+
+        <VBox spacing="14" HBox.hgrow="ALWAYS" prefWidth="560" minWidth="420">
+          <!-- Metrics -->
+          <HBox spacing="8">
+            <VBox spacing="4" HBox.hgrow="ALWAYS" styleClass="surface panel metric-card">
+              <Label text="AVG TURNAROUND" styleClass="label-caps" />
+              <Label fx:id="avgTurnaround" text="11.00τ" styleClass="metric-value" />
+              <Label fx:id="avgTurnaroundNote" text="Q=3τ sample" styleClass="mono-small accent" />
+            </VBox>
+            <VBox spacing="4" HBox.hgrow="ALWAYS" styleClass="surface panel metric-card">
+              <Label text="AVG WAITING" styleClass="label-caps" />
+              <Label fx:id="avgWaiting" text="7.00τ" styleClass="metric-value" />
+              <Label fx:id="avgWaitingNote" text="Aging k=4" styleClass="mono-small tertiary" />
+            </VBox>
+            <VBox spacing="4" HBox.hgrow="ALWAYS" styleClass="surface panel metric-card">
+              <Label text="AVG RESPONSE" styleClass="label-caps" />
+              <Label fx:id="avgResponse" text="0.00τ" styleClass="metric-value" />
+              <Label fx:id="avgResponseNote" text="first dispatch" styleClass="mono-small secondary" />
+            </VBox>
+            <VBox spacing="4" HBox.hgrow="ALWAYS" styleClass="surface panel metric-card">
+              <Label text="CS COST" styleClass="label-caps" />
+              <Label fx:id="csCost" text="4τ" styleClass="metric-value error" />
+              <Label fx:id="csCostDetail" text="0% of timeline" styleClass="mono-small muted" />
+            </VBox>
+          </HBox>
+
+          <!-- Telemetry -->
+          <!-- telemetry shows process type -->
+          <VBox spacing="8" styleClass="surface-low panel">
+            <HBox alignment="CENTER_LEFT">
+              <Label text="Process Telemetry" styleClass="headline" />
+              <Region HBox.hgrow="ALWAYS" />
+              <Label fx:id="telemetryCount" text="N=3 Registered" styleClass="mono-small muted" />
+            </HBox>
+            <TableView fx:id="telemetryTable" prefHeight="190" styleClass="data-table">
+              <columns>
+                <TableColumn text="PID" prefWidth="52">
+                  <cellValueFactory><PropertyValueFactory property="pid" /></cellValueFactory>
+                </TableColumn>
+                <TableColumn text="Type" prefWidth="90">
+                  <cellValueFactory><PropertyValueFactory property="type" /></cellValueFactory>
+                </TableColumn>
+                <TableColumn text="Arr" prefWidth="48">
+                  <cellValueFactory><PropertyValueFactory property="arrival" /></cellValueFactory>
+                </TableColumn>
+                <TableColumn text="Burst" prefWidth="62">
+                  <cellValueFactory><PropertyValueFactory property="burst" /></cellValueFactory>
+                </TableColumn>
+                <TableColumn text="Finish" prefWidth="70">
+                  <cellValueFactory><PropertyValueFactory property="finish" /></cellValueFactory>
+                </TableColumn>
+                <TableColumn text="Wait" prefWidth="56">
+                  <cellValueFactory><PropertyValueFactory property="wait" /></cellValueFactory>
+                </TableColumn>
+                <TableColumn text="TAT" prefWidth="60">
+                  <cellValueFactory><PropertyValueFactory property="turnaround" /></cellValueFactory>
+                </TableColumn>
+                <TableColumn text="Resp" prefWidth="56">
+                  <cellValueFactory><PropertyValueFactory property="response" /></cellValueFactory>
+                </TableColumn>
+              </columns>
+              <columnResizePolicy>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+              </columnResizePolicy>
+            </TableView>
+          </VBox>
+
+          <!-- Trade-off curve -->
+          <VBox spacing="8" styleClass="surface-low panel">
+            <HBox alignment="CENTER_LEFT">
+              <VBox spacing="2">
+                <Label text="Trade-Off Curve (Q vs CS)" styleClass="headline" />
+                <Label text="Quantum Optimization Horizon" styleClass="body-small muted" />
+              </VBox>
+              <Region HBox.hgrow="ALWAYS" />
+              <Label fx:id="optimalQLabel" text="Optimal: Q=3.2τ" styleClass="mono-small accent" />
+            </HBox>
+            <StackPane styleClass="chart-frame">
+              <Canvas fx:id="tradeoffCanvas" width="480" height="110" />
+            </StackPane>
+            <HBox alignment="CENTER_LEFT">
+              <Label text="Q = 1τ (Thrashed)" styleClass="mono-small muted" />
+              <Region HBox.hgrow="ALWAYS" />
+              <Label fx:id="selectedQLabel" text="Selected: Q = 3τ" styleClass="mono-small accent" />
+              <Region HBox.hgrow="ALWAYS" />
+              <Label text="Q = 8τ (FCFS Convulsion)" styleClass="mono-small muted" />
+            </HBox>
+            <HBox spacing="14" alignment="CENTER_RIGHT">
+              <Label text="● Avg Turnaround" styleClass="legend-primary" />
+              <Label text="● CS Penalty" styleClass="legend-error" />
+            </HBox>
+          </VBox>
+
+          <HBox spacing="10">
+            <Button fx:id="exportBtn" text="↧  Export Telemetry" onAction="#exportTelemetry"
+                    HBox.hgrow="ALWAYS" styleClass="wide-button" />
+            <Button fx:id="viewInternalsBtn" text="◉  View Queue Internals" onAction="#viewInternals"
+                    HBox.hgrow="ALWAYS" styleClass="wide-button accent-button" />
+          </HBox>
+        </VBox>
+      </HBox>
+    </VBox>
+  </content>
+</ScrollPane>
