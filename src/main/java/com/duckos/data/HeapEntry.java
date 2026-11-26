@@ -13,12 +13,13 @@ public class HeapEntry {
   private final StringProperty role = new SimpleStringProperty(this, "role", "Heap[0] · Root Node");
   private final IntegerProperty basePriority = new SimpleIntegerProperty(this, "basePriority", 1);
   private final IntegerProperty wait = new SimpleIntegerProperty(this, "wait", 0);
-  private final IntegerProperty effectivePriority = new SimpleIntegerProperty(this, "effectivePriority", 1);
+  private final IntegerProperty effectivePriority =
+      new SimpleIntegerProperty(this, "effectivePriority", 1);
   private final StringProperty colorKey = new SimpleStringProperty(this, "colorKey", "PRIMARY");
 
   // Role: Initialize HeapEntry
-  public HeapEntry(String pid, String role, int basePriority, int wait, int effectivePriority,
-      String colorKey) {
+  public HeapEntry(
+      String pid, String role, int basePriority, int wait, int effectivePriority, String colorKey) {
     // Stage 1: Prepare state
     this.pid.set(pid);
     this.role.set(role);
@@ -30,7 +31,6 @@ public class HeapEntry {
 
   // Role: Return pid
   public String getPid() {
-    // Stage 1: Read the stored value.
     return pid.get();
   }
 
@@ -42,7 +42,6 @@ public class HeapEntry {
 
   // Role: Return role
   public String getRole() {
-    // Stage 1: Read the stored value
     return role.get();
   }
 
@@ -54,7 +53,6 @@ public class HeapEntry {
 
   // Role: Return base priority
   public int getBasePriority() {
-    // Stage 1: Read the stored value
     return basePriority.get();
   }
 
@@ -66,7 +64,6 @@ public class HeapEntry {
 
   // Role: Return wait
   public int getWait() {
-    // Stage 1: Read the stored value
     return wait.get();
   }
 
@@ -78,7 +75,6 @@ public class HeapEntry {
 
   // Role: Return effective priority
   public int getEffectivePriority() {
-    // Stage 1: Read the stored value
     return effectivePriority.get();
   }
 
@@ -90,7 +86,6 @@ public class HeapEntry {
 
   // Role: Return color key
   public String getColorKey() {
-    // Stage 1: Read the stored value
     return colorKey.get();
   }
 

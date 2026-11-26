@@ -7,9 +7,6 @@ import javafx.beans.property.StringProperty;
 
 // Role: One telemetry table row of final process metrics
 
-/**
- * Per-process effectiveness metrics displayed in the cockpit telemetry table
- */
 public class TelemetryRow {
 
   private final StringProperty pid = new SimpleStringProperty(this, "pid", "P1");
@@ -23,8 +20,16 @@ public class TelemetryRow {
   private final StringProperty colorKey = new SimpleStringProperty(this, "colorKey", "PRIMARY");
 
   // Role: Initialize TelemetryRow
-  public TelemetryRow(String pid, String type, int arrival, int burst, int finish, int wait,
-      int turnaround, int response, String colorKey) {
+  public TelemetryRow(
+      String pid,
+      String type,
+      int arrival,
+      int burst,
+      int finish,
+      int wait,
+      int turnaround,
+      int response,
+      String colorKey) {
     // Stage 1: Prepare state
     this.pid.set(pid);
     this.type.set(type);
@@ -39,7 +44,6 @@ public class TelemetryRow {
 
   // Role: Return pid
   public String getPid() {
-    // Stage 1: Read the stored value
     return pid.get();
   }
 
@@ -51,7 +55,6 @@ public class TelemetryRow {
 
   // Role: Return type
   public String getType() {
-    // Stage 1: Read the stored value
     return type.get();
   }
 
@@ -63,7 +66,6 @@ public class TelemetryRow {
 
   // Role: Return arrival
   public int getArrival() {
-    // Stage 1: Read the stored value
     return arrival.get();
   }
 
@@ -75,7 +77,6 @@ public class TelemetryRow {
 
   // Role: Return burst
   public int getBurst() {
-    // Stage 1: Read the stored value
     return burst.get();
   }
 
@@ -87,7 +88,6 @@ public class TelemetryRow {
 
   // Role: Return finish
   public String getFinish() {
-    // Stage 1: Read the stored value
     return finish.get();
   }
 
@@ -99,19 +99,17 @@ public class TelemetryRow {
 
   // Role: Return wait
   public int getWait() {
-    // Stage 1: Read the stored value.
     return wait.get();
   }
 
   // Role: Expose wait as an observable property
   public IntegerProperty waitProperty() {
-    // Stage 1: Expose the observable property.
+    // Stage 1: Expose the observable property
     return wait;
   }
 
   // Role: Return turnaround
   public int getTurnaround() {
-    // Stage 1: Read the stored value.
     return turnaround.get();
   }
 
@@ -123,7 +121,6 @@ public class TelemetryRow {
 
   // Role: Return response
   public int getResponse() {
-    // Stage 1: Read the stored value
     return response.get();
   }
 
@@ -135,7 +132,6 @@ public class TelemetryRow {
 
   // Role: Return color key
   public String getColorKey() {
-    // Stage 1: Read the stored value
     return colorKey.get();
   }
 

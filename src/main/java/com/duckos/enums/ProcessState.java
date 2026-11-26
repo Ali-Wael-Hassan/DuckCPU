@@ -1,4 +1,5 @@
 package com.duckos.enums;
+
 // Role: Lists process lifecycle states
 
 public enum ProcessState {

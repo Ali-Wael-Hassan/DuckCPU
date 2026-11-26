@@ -67,8 +67,15 @@ public final class AdaptiveContainerScheduler extends Scheduler {
       if (switchTarget != null) {
         if (switchTicksLeft > 0) {
           slots.add(contextSwitchSlot(tick, switchFrom, switchTarget.getPid()));
-          snapshots.add(snap(tick, KIND_CONTEXT_SWITCH, KIND_CONTEXT_SWITCH, runtime, NONE, NONE,
-              "Context switch " + switchFrom + " -> " + switchTarget.getPid()));
+          snapshots.add(
+              snap(
+                  tick,
+                  KIND_CONTEXT_SWITCH,
+                  KIND_CONTEXT_SWITCH,
+                  runtime,
+                  NONE,
+                  NONE,
+                  "Context switch " + switchFrom + " -> " + switchTarget.getPid()));
           switchTicksLeft--;
           tick++;
         }
@@ -102,7 +109,12 @@ public final class AdaptiveContainerScheduler extends Scheduler {
       // Tier 1: run one tick, then finish or demote when the quantum is spent
       if (running != null) {
         boolean willDemote = running.getRemaining() > 1 && quantumLeft == 1;
-        executeTick(running, tick, slots, snapshots, runtime,
+        executeTick(
+            running,
+            tick,
+            slots,
+            snapshots,
+            runtime,
             willDemote ? running.getPid() : NONE,
             willDemote ? "RR quantum exhausted" : NONE);
 
@@ -175,7 +187,9 @@ public final class AdaptiveContainerScheduler extends Scheduler {
 
     for (ProcessControlBlock process : tier2) {
       int effective = agedPriority(process, tick);
-      if (best == null || effective < bestPriority || (effective == bestPriority && isBefore(process, best))) {
+      if (best == null
+          || effective < bestPriority
+          || (effective == bestPriority && isBefore(process, best))) {
         best = process;
         bestPriority = effective;
       }
@@ -187,7 +201,7 @@ public final class AdaptiveContainerScheduler extends Scheduler {
 
   // Role: Compute the aged priority used for dispatch
   private int agedPriority(ProcessControlBlock process, int tick) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     int wait = Math.max(0, tick - process.getTier2EntryTick());
     return process.getPriority() - wait / config.agingDivisor();
   }
@@ -196,7 +210,6 @@ public final class AdaptiveContainerScheduler extends Scheduler {
   // deterministic
   // Role: Break priority ties by arrival then PID
   private static boolean isBefore(ProcessControlBlock a, ProcessControlBlock b) {
-    // Stage 1: Read the stored value.
     if (a.getArrival() != b.getArrival()) {
       return a.getArrival() < b.getArrival();
     }
@@ -211,16 +224,21 @@ public final class AdaptiveContainerScheduler extends Scheduler {
 
   // Role: Mark a process finished at the given tick
   private static void complete(ProcessControlBlock process, int tick) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     process.setFinishTick(tick);
     process.setState(ProcessState.DONE);
   }
 
   // Role: Execute one process tick and record its slot and snapshot
-  private void executeTick(ProcessControlBlock process, int tick, List<TickSlot> slots,
-      List<TickSnapshot> snapshots, List<ProcessControlBlock> runtime, String demoted,
+  private void executeTick(
+      ProcessControlBlock process,
+      int tick,
+      List<TickSlot> slots,
+      List<TickSnapshot> snapshots,
+      List<ProcessControlBlock> runtime,
+      String demoted,
       String reason) {
-    // Stage 1: Advance remaining burst.
+    // Stage 1: Advance remaining burst
 
     if (process.getFirstRunTick() < 0) {
       process.setFirstRunTick(tick);
@@ -230,15 +248,28 @@ public final class AdaptiveContainerScheduler extends Scheduler {
     process.setRemaining(remaining);
 
     slots.add(processSlot(tick, process, remaining));
-    snapshots.add(snap(tick, KIND_PROCESS, process.getPid(), runtime, demoted, reason,
-        "Executing " + process.getPid() + " (" + remaining + "τ left)"));
+    snapshots.add(
+        snap(
+            tick,
+            KIND_PROCESS,
+            process.getPid(),
+            runtime,
+            demoted,
+            reason,
+            "Executing " + process.getPid() + " (" + remaining + "τ left)"));
   }
 
   // Snapshot with real effective priorities and Tier 2 wait times filled in
   // Role: Capture scheduler state with waits and aged priorities
-  private TickSnapshot snap(int tick, String kind, String runningPid,
-      List<ProcessControlBlock> runtime, String demoted, String reason, String decision) {
-    // Stage 1: Collect Tier 2 waits.
+  private TickSnapshot snap(
+      int tick,
+      String kind,
+      String runningPid,
+      List<ProcessControlBlock> runtime,
+      String demoted,
+      String reason,
+      String decision) {
+    // Stage 1: Collect Tier 2 waits
 
     Map<String, Integer> waits = new HashMap<>();
     for (ProcessControlBlock process : runtime) {
@@ -247,8 +278,15 @@ public final class AdaptiveContainerScheduler extends Scheduler {
       }
     }
 
-    return snapshot(tick, kind, runningPid, runtime,
-        effectivePriorities(runtime, config.agingDivisor(), tick), waits, demoted, reason,
+    return snapshot(
+        tick,
+        kind,
+        runningPid,
+        runtime,
+        effectivePriorities(runtime, config.agingDivisor(), tick),
+        waits,
+        demoted,
+        reason,
         decision);
   }
 }

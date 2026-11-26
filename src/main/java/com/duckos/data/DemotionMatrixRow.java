@@ -9,10 +9,6 @@ import javafx.beans.property.StringProperty;
 
 // Role: One per-tick row in the demotion matrix table
 
-/**
- * One row of the per-tick heuristic demotion matrix shown in the queue
- * architecture view
- */
 public class DemotionMatrixRow {
 
   private final IntegerProperty tick;
@@ -24,8 +20,14 @@ public class DemotionMatrixRow {
   private final StringProperty decision;
 
   // Role: Initialize DemotionMatrixRow
-  public DemotionMatrixRow(int tick, String running, String tier1Queue, String tier2Queue,
-      String demoted, String aging, String decision) {
+  public DemotionMatrixRow(
+      int tick,
+      String running,
+      String tier1Queue,
+      String tier2Queue,
+      String demoted,
+      String aging,
+      String decision) {
     // Stage 1: Prepare state
     this.tick = new SimpleIntegerProperty(this, "tick", tick);
     this.running = new SimpleStringProperty(this, "running", running);
@@ -64,7 +66,6 @@ public class DemotionMatrixRow {
 
   // Role: Return tick
   public int getTick() {
-    // Stage 1: Read the stored value
     return tick.get();
   }
 
@@ -76,7 +77,6 @@ public class DemotionMatrixRow {
 
   // Role: Return running
   public String getRunning() {
-    // Stage 1: Read the stored value
     return running.get();
   }
 
@@ -88,7 +88,6 @@ public class DemotionMatrixRow {
 
   // Role: Return tier1 queue
   public String getTier1Queue() {
-    // Stage 1: Read the stored value
     return tier1Queue.get();
   }
 
@@ -100,19 +99,17 @@ public class DemotionMatrixRow {
 
   // Role: Return tier2 queue
   public String getTier2Queue() {
-    // Stage 1: Read the stored value.
     return tier2Queue.get();
   }
 
   // Role: Expose tier2 queue as an observable property
   public StringProperty tier2QueueProperty() {
-    // Stage 1: Expose the observable property.
+    // Stage 1: Expose the observable property
     return tier2Queue;
   }
 
   // Role: Return demoted
   public String getDemoted() {
-    // Stage 1: Read the stored value
     return demoted.get();
   }
 
@@ -122,9 +119,8 @@ public class DemotionMatrixRow {
     return demoted;
   }
 
-  // Role: Return aging.
+  // Role: Return aging
   public String getAging() {
-    // Stage 1: Read the stored value
     return aging.get();
   }
 
@@ -136,7 +132,6 @@ public class DemotionMatrixRow {
 
   // Role: Return decision
   public String getDecision() {
-    // Stage 1: Read the stored value
     return decision.get();
   }
 

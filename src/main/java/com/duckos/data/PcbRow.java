@@ -11,15 +11,24 @@ public class PcbRow {
 
   private final StringProperty pid = new SimpleStringProperty(this, "pid", "P1");
   private final StringProperty state = new SimpleStringProperty(this, "state", "READY_T1");
-  private final StringProperty programCounter = new SimpleStringProperty(this, "programCounter", "0x00400000");
-  private final StringProperty stackPointer = new SimpleStringProperty(this, "stackPointer", "0x7FFF0000");
-  private final IntegerProperty effectivePriority = new SimpleIntegerProperty(this, "effectivePriority", 1);
+  private final StringProperty programCounter =
+      new SimpleStringProperty(this, "programCounter", "0x00400000");
+  private final StringProperty stackPointer =
+      new SimpleStringProperty(this, "stackPointer", "0x7FFF0000");
+  private final IntegerProperty effectivePriority =
+      new SimpleIntegerProperty(this, "effectivePriority", 1);
   private final IntegerProperty waitTicks = new SimpleIntegerProperty(this, "waitTicks", 0);
   private final StringProperty colorKey = new SimpleStringProperty(this, "colorKey", "PRIMARY");
 
   // Role: Initialize PcbRow
-  public PcbRow(String pid, String state, String programCounter, String stackPointer,
-      int effectivePriority, int waitTicks, String colorKey) {
+  public PcbRow(
+      String pid,
+      String state,
+      String programCounter,
+      String stackPointer,
+      int effectivePriority,
+      int waitTicks,
+      String colorKey) {
     // Stage 1: Prepare state
     this.pid.set(pid);
     this.state.set(state);
@@ -32,7 +41,6 @@ public class PcbRow {
 
   // Role: Return pid
   public String getPid() {
-    // Stage 1: Read the stored value
     return pid.get();
   }
 
@@ -44,7 +52,6 @@ public class PcbRow {
 
   // Role: Return state
   public String getState() {
-    // Stage 1: Read the stored value
     return state.get();
   }
 
@@ -56,7 +63,6 @@ public class PcbRow {
 
   // Role: Return program counter
   public String getProgramCounter() {
-    // Stage 1: Read the stored value.
     return programCounter.get();
   }
 
@@ -68,7 +74,6 @@ public class PcbRow {
 
   // Role: Return stack pointer
   public String getStackPointer() {
-    // Stage 1: Read the stored value
     return stackPointer.get();
   }
 
@@ -80,7 +85,6 @@ public class PcbRow {
 
   // Role: Return effective priority
   public int getEffectivePriority() {
-    // Stage 1: Read the stored value
     return effectivePriority.get();
   }
 
@@ -92,7 +96,6 @@ public class PcbRow {
 
   // Role: Return wait ticks
   public int getWaitTicks() {
-    // Stage 1: Read the stored value
     return waitTicks.get();
   }
 
@@ -104,7 +107,6 @@ public class PcbRow {
 
   // Role: Return color key
   public String getColorKey() {
-    // Stage 1: Read the stored value
     return colorKey.get();
   }
 

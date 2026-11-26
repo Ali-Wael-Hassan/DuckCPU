@@ -4,23 +4,22 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-// Role: Derives runtime palette entries from system colors.
+// Role: Derives runtime palette entries from system colors
 
-/**
- * Converts source roles into the complete semantic palette used by the CSS
- * template.
- */
 final class PaletteAssembler {
 
-  // Role: Initialize PaletteAssembler.
+  // Role: Initialize PaletteAssembler
   private PaletteAssembler() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
   }
 
-  // Role: Assemble a palette from system roles and built-ins.
-  static SystemPalette.Snapshot assemble(String source, String theme, Map<String, String> roles,
+  // Role: Assemble a palette from system roles and built-ins
+  static SystemPalette.Snapshot assemble(
+      String source,
+      String theme,
+      Map<String, String> roles,
       Map<String, Map<String, String>> builtIns) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     Map<String, String> base = builtIns.get(theme);
     if (base == null) {
       base = builtIns.get("dark");
@@ -29,20 +28,25 @@ final class PaletteAssembler {
       return null;
     }
 
-    String background = first(role(roles, "background", "mBackground"),
-        role(roles, "surface", "mSurface"));
-    String surface = first(role(roles, "surface_container", "mSurfaceContainer",
-        "mSurfaceVariant", "mSurface"), role(roles, "surface", "mSurface"), background);
-    String surfaceLow = first(role(roles, "surface_container_low", "mSurfaceContainerLow"), surface);
-    String surfaceHigh = first(role(roles, "surface_container_high", "mSurfaceContainerHigh"), surface);
-    String surfaceHighest = first(role(roles, "surface_container_highest",
-        "mSurfaceContainerHighest"), surfaceHigh);
-    String surfaceLowest = first(role(roles, "surface_container_lowest",
-        "mSurfaceContainerLowest"), background);
+    String background =
+        first(role(roles, "background", "mBackground"), role(roles, "surface", "mSurface"));
+    String surface =
+        first(
+            role(roles, "surface_container", "mSurfaceContainer", "mSurfaceVariant", "mSurface"),
+            role(roles, "surface", "mSurface"),
+            background);
+    String surfaceLow =
+        first(role(roles, "surface_container_low", "mSurfaceContainerLow"), surface);
+    String surfaceHigh =
+        first(role(roles, "surface_container_high", "mSurfaceContainerHigh"), surface);
+    String surfaceHighest =
+        first(role(roles, "surface_container_highest", "mSurfaceContainerHighest"), surfaceHigh);
+    String surfaceLowest =
+        first(role(roles, "surface_container_lowest", "mSurfaceContainerLowest"), background);
     String surfaceBright = first(role(roles, "surface_bright", "mSurfaceBright"), surfaceHigh);
     String onSurface = role(roles, "on_surface", "mOnSurface");
-    String onSurfaceVariant = first(role(roles, "on_surface_variant", "mOnSurfaceVariant"),
-        onSurface);
+    String onSurfaceVariant =
+        first(role(roles, "on_surface_variant", "mOnSurfaceVariant"), onSurface);
     String primary = role(roles, "primary", "mPrimary");
     String onPrimary = role(roles, "on_primary", "mOnPrimary");
     String secondary = role(roles, "secondary", "mSecondary");
@@ -54,9 +58,16 @@ final class PaletteAssembler {
     String hover = first(role(roles, "hover", "mHover"), primary);
     String shadow = first(role(roles, "shadow", "mShadow"), background);
 
-    if (background == null || onSurface == null || primary == null || onPrimary == null
-        || secondary == null || onSecondary == null || tertiary == null || onTertiary == null
-        || error == null || onError == null) {
+    if (background == null
+        || onSurface == null
+        || primary == null
+        || onPrimary == null
+        || secondary == null
+        || onSecondary == null
+        || tertiary == null
+        || onTertiary == null
+        || error == null
+        || onError == null) {
       return null;
     }
 
@@ -71,8 +82,12 @@ final class PaletteAssembler {
     put(resolved, "on-surface", onSurface);
     put(resolved, "on-surface-variant", onSurfaceVariant);
     put(resolved, "outline", onSurfaceVariant);
-    put(resolved, "outline-variant", first(role(roles, "outline_variant", "mOutlineVariant",
-        "mOutline"), role(roles, "outline", "mOutline")));
+    put(
+        resolved,
+        "outline-variant",
+        first(
+            role(roles, "outline_variant", "mOutlineVariant", "mOutline"),
+            role(roles, "outline", "mOutline")));
 
     put(resolved, "primary", primary);
     put(resolved, "primary-container", primary);
@@ -107,9 +122,9 @@ final class PaletteAssembler {
     return new SystemPalette.Snapshot(source, theme, resolved);
   }
 
-  // Role: Pick the first matching palette role.
+  // Role: Pick the first matching palette role
   static String role(Map<String, String> roles, String... names) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     for (String name : names) {
       String value = roles.get(name);
       if (value != null && !value.isBlank()) {
@@ -119,9 +134,9 @@ final class PaletteAssembler {
     return null;
   }
 
-  // Role: Return the first non-empty value.
+  // Role: Return the first non-empty value
   static String first(String... values) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     for (String value : values) {
       if (value != null && !value.isBlank()) {
         return value.trim();
@@ -130,23 +145,23 @@ final class PaletteAssembler {
     return null;
   }
 
-  // Role: Resolve a palette resource key.
+  // Role: Resolve a palette resource key
   static String resource(Map<String, String> resources, String key) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     return first(resources.get(key));
   }
 
-  // Role: Store a palette entry when a value exists.
+  // Role: Store a palette entry when a value exists
   private static void put(Map<String, String> palette, String key, String value) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     if (value != null) {
       palette.put(key, value);
     }
   }
 
-  // Role: Parse a color into RGB components.
+  // Role: Parse a color into RGB components
   private static int[] parseRgb(String value) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     if (value == null) {
       return null;
     }
@@ -156,31 +171,38 @@ final class PaletteAssembler {
     }
     if (text.length() == 3) {
       char[] shortForm = text.toCharArray();
-      text = "" + shortForm[0] + shortForm[0] + shortForm[1] + shortForm[1]
-          + shortForm[2] + shortForm[2];
+      text =
+          ""
+              + shortForm[0]
+              + shortForm[0]
+              + shortForm[1]
+              + shortForm[1]
+              + shortForm[2]
+              + shortForm[2];
     }
     if (text.length() != 6 && text.length() != 8) {
       return null;
     }
     try {
       int rgb = (int) Long.parseLong(text.substring(0, 6), 16);
-      return new int[] { rgb >> 16 & 0xff, rgb >> 8 & 0xff, rgb & 0xff };
+      return new int[] {rgb >> 16 & 0xff, rgb >> 8 & 0xff, rgb & 0xff};
     } catch (NumberFormatException exception) {
       return null;
     }
   }
 
-  // Role: Blend a color with alpha for CSS output.
+  // Role: Blend a color with alpha for CSS output
   private static String rgba(String color, double alpha) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     int[] rgb = parseRgb(color);
-    return rgb == null ? null
+    return rgb == null
+        ? null
         : String.format(Locale.ROOT, "rgba(%d,%d,%d,%.2f)", rgb[0], rgb[1], rgb[2], alpha);
   }
 
-  // Role: Mix two colors by weight.
+  // Role: Mix two colors by weight
   private static String mix(String from, String to, double weight) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     int[] start = parseRgb(from);
     int[] end = parseRgb(to);
     if (start == null || end == null) {
@@ -193,9 +215,9 @@ final class PaletteAssembler {
     return String.format(Locale.ROOT, "#%02x%02x%02x", mixed[0], mixed[1], mixed[2]);
   }
 
-  // Role: Compute perceived color brightness.
+  // Role: Compute perceived color brightness
   static double luminance(String color) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     int[] rgb = parseRgb(color);
     if (rgb == null) {
       return 0;

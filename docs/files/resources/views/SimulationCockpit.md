@@ -3,9 +3,11 @@
 > Primary simulation dashboard: configuration strip, playback controls, generated Gantt horizon, queue panels, metrics, telemetry, and trade-off chart.
 
 ## Location
+
 `src/main/resources/com/duckos/views/cockpit/SimulationCockpit.fxml`
 
 ## Dependencies
+
 - `com.duckos.controllers.cockpit.SimulationCockpitController` — declared `fx:controller`, supplies every `onAction` handler and populates dynamic regions.
 - `com.duckos.controllers.cockpit.CockpitRenderer` — builds the runtime Gantt blocks, time-ruler labels, legend entries, ring/heap cards, and canvas chart.
 - `com.duckos.controllers.cockpit.CockpitPlayback` — drives play/pause and step state reflected by the transport controls.
@@ -14,6 +16,7 @@
 - Model rows (`TelemetryRow`, `TimelineSegment`) — bound by `PropertyValueFactory` and the renderer.
 
 ## Structure
+
 The root is a `ScrollPane fitToWidth="true" styleClass="page-scroll"`. Its `content` is a `VBox spacing="16" styleClass="page"` with four top-level sections:
 
 1. Configuration and workload row — `HBox spacing="12" styleClass="surface-low panel"` with algorithm segmented buttons, parameter badge/edit button, and workload preset buttons.
@@ -22,6 +25,7 @@ The root is a `ScrollPane fitToWidth="true" styleClass="page-scroll"`. Its `cont
 4. Two-column workspace — `HBox spacing="16" alignment="TOP_LEFT"` with a wider left column (`prefWidth="760" minWidth="520"`) for active core and queue panels, and a right column (`prefWidth="560" minWidth="420"`) for metrics, telemetry, chart, and export actions.
 
 ## Contents and behavior
+
 All JavaFX types are explicitly imported at the top of the file: `javafx.scene.canvas.Canvas`, `javafx.scene.control.Button`, `javafx.scene.control.Label`, `javafx.scene.control.ScrollPane`, `javafx.scene.control.Spinner`, `javafx.scene.control.TableColumn`, `javafx.scene.control.TableView`, `javafx.scene.control.cell.PropertyValueFactory`, `javafx.scene.layout.HBox`, `javafx.scene.layout.Region`, `javafx.scene.layout.StackPane`, `javafx.scene.layout.VBox`. The root uses `xmlns:fx="https://javafx.com/fxml"` and `fx:controller="com.duckos.controllers.cockpit.SimulationCockpitController"`. Source comments label the configuration/workload row, algorithm selection, parameter values, test case, transport strip, control menu, play controls, frame info, speed controls, final throughput, legend, Gantt horizon, ruler, two-column workspace, active core, Tier 1, Tier 2, metrics, telemetry, trade-off curve, and navigation actions.
 
 `fx:id` values and action hooks:
@@ -47,10 +51,12 @@ Telemetry shows process type explicitly. `TableView fx:id="telemetryTable"` uses
 Important layout classes include `page-scroll`, `page`, `surface`, `surface-low`, `panel`, `segmented`, `mono-small`, `muted`, `label-caps`, `ghost-button`, `icon-button`, `transport-idle`, `danger-hover`, `play-icon`, `transport-label`, `clock-pill`, `clock-display`, `speed-input`, `legend`, `time-ruler`, `gantt-container`, `gantt-blocks`, `playhead`, `core-icon`, `status-chip`, `error-chip`, `headline`, `code-large`, `dot-primary`, `dot-tertiary`, `chip`, `policy-banner`, `metric-card`, `metric-value`, `data-table`, `chart-frame`, `wide-button`, and `accent-button`.
 
 ## Inputs and outputs
+
 - Inputs: algorithm/workload button clicks, parameter edit action, transport and speed controls, export/view actions, plus controller/renderer updates to every `fx:id`.
 - Outputs: a generated Gantt timeline with ruler, legend, and playhead; live queue, metric, telemetry, and trade-off chart displays; exported telemetry and navigation to queue internals.
 
 ## Integration points
+
 - `src/main/java/com/duckos/controllers/cockpit/SimulationCockpitController.java` — binds all listed `fx:id` values and handlers.
 - `src/main/java/com/duckos/controllers/cockpit/CockpitRenderer.java` — fills `timeRuler`, `ganttBlocks`, `legendItems`, queue containers, and `tradeoffCanvas`.
 - `src/main/java/com/duckos/controllers/cockpit/CockpitPlayback.java` — drives play/pause state shown by `playIcon` and `playText`.
@@ -59,6 +65,7 @@ Important layout classes include `page-scroll`, `page`, `surface`, `surface-low`
 - `src/main/java/com/duckos/controllers/MainController.java` — host that swaps this view into the shell.
 
 ## Invariants and edge cases
+
 - `timeRuler`, `ganttBlocks`, and `legendItems` must remain empty in FXML; runtime population is mandatory for the Gantt to render.
 - The Gantt is horizontal and expands with the generated timeline; spacing and block sizing belong to the renderer, not to FXML or CSS padding.
 - Telemetry column properties must match `TelemetryRow` getters, including `type`, or cells render blank.
@@ -67,11 +74,13 @@ Important layout classes include `page-scroll`, `page`, `surface`, `surface-low`
 - With `fitToWidth="true"`, the page scrolls vertically; the chart `Canvas` has fixed `width="480" height="110"`.
 
 ## Related files
+
 - `src/main/resources/com/duckos/views/MainLayout.fxml` — shell that loads this cockpit page.
 - `src/main/resources/com/duckos/views/queues/QueueArchitecture.fxml` — destination of `#viewInternals`.
 - `src/main/resources/com/duckos/views/config/TestCaseConfig.fxml` — destination of `#editParameters`.
 - `src/main/resources/com/duckos/css/themes.json` — source of the Gantt palette tokens.
 
 ## Verification
+
 - `FxmlCheck`
 - Maven build

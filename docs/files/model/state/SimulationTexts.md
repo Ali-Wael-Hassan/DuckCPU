@@ -3,9 +3,11 @@
 > Package-private owner of the observable string labels derived from configuration, results, and the current tick.
 
 ## Location
+
 `src/main/java/com/duckos/model/state/SimulationTexts.java`
 
 ## Dependencies
+
 - `java.util.List` — tier PID lists used by the next-pop and demotion labels.
 - `com.duckos.enums.Algorithm` — distinguishes ACS from SJF text.
 - `com.duckos.enums.ProcessState` — detects `RUNNING_T2` for the dispatch-lock label.
@@ -15,7 +17,9 @@
 - JavaFX: `SimpleStringProperty`, `StringProperty` — bindable labels.
 
 ## Fields and constants
+
 All fields are `StringProperty` instances created with `this` as bean and a matching bean name. Each has a literal default used before the first update:
+
 - `clockText` (`"T = 11"`), `shellClockText` (`"0011 ns"`) — current tick in short and shell-style form.
 - `algorithmText` (`"ACS Adaptive (Q=3τ)"`), `paramBadgeText` (`"Q = 3τ · CS = 1τ · Aging = ⌊Wait/4⌋"`), `formulaText` (`"⌊Wait / 4⌋ Boost"`) — algorithm and parameter summary.
 - `workloadText` (`"TC-02 (CS=1, Active)"`), `maxTickText` (`"/ 20 τ"`) — workload label and timeline extent.
@@ -30,12 +34,14 @@ All fields are `StringProperty` instances created with `this` as bean and a matc
 - `demotionProcessesText` (`"P1 + P3"`), `demotionReasonText` (`"Exhausted Quantum (3τ elapsed)"`), `heapFormulaText` (effective-priority formula), `optimalQText` (`"Optimal: Q=3.2τ"`), `selectedQText` (`"Selected: Q = 3τ"`) — demotion and Q guidance.
 
 ## API and hooks
+
 - `void updateMetrics(SimulationState state)` — package-private; refreshes result-wide metric labels.
 - `void update(SimulationState state)` — package-private; refreshes all configuration and tick-dependent labels, then calls `updateActiveCore`.
 - `void updateActiveCore(SimulationState state)` — package-private; refreshes the active-core labels from the current snapshot.
 - One package-private accessor per property, for example `clockTextProperty()`, `algorithmTextProperty()`, `throughputTextProperty()`, `activeStatusTextProperty()`, `demotionReasonTextProperty()`, and so on for all fields above. There is no explicit constructor; the implicit package-private constructor creates the properties.
 
 ## How it works
+
 `updateMetrics` first returns if `state.getResult()` is null. It formats `averageTurnaround()`, `averageWaiting()`, and `averageResponse()` with `"%.2fτ"`, and `contextSwitchTicks()` as `"<n>τ"`. The percentage of the timeline spent switching uses `span = Math.max(1, result.totalTicks())` and is formatted with `"%.0f%% of timeline"`. `telemetryCountText` becomes `"N=<process count> Registered"`, `avgTurnaroundNoteText` becomes `"<count> tasks"`, `avgWaitingNoteText` becomes `"CS=<state.getContextSwitch()>τ"`, `avgResponseNoteText` stays `"first dispatch"`, and throughput is `"Throughput: %.2f tasks/τ"` using `process count / span`.
 
 `update` rewrites the configuration-level labels. `clockText` uses `SimulationQueries.pad(state.getTick())` and `shellClockText` uses `"%04d ns"`. `algorithmText` is ACS-specific (`"ACS Adaptive (RR Q=<q>τ + Batch + Aging)"`) or `"SJF Preemptive (Shortest Remaining)"`. `paramBadgeText` and `formulaText` embed the current quantum and aging divisor. `maxTickText` uses `max(state.getMaxTick(), state.getTimelineSpan())`. Tier summaries, the demotion explanation, and `heapFormulaText` switch between ACS and SJF wording; SJF states that it has no tiers and no demotion.
@@ -45,13 +51,16 @@ Tick-dependent labels are read from `SimulationQueries.snapshotAt(result, tick)`
 `updateActiveCore` has three branches. With no snapshot or an `"IDLE"` kind it writes idle titles, `"IDLE"` status, `"No active process"`, zero context-switch remaining, `"IDLE : UNLOCKED"`, and `"IDLE"` dispatch state. With a `"CS"` kind it describes a handoff using `lastRunningPid` and `nextRunningPid`, sets status `"CONTEXT SWITCHING"`, shows the configured CS penalty, sets remaining time from `consecutiveCsTicks`, and marks the target process `"PENDING"` with dispatch `"SWITCHING"`. Otherwise it shows `"Executing <pid>"`, status `"RUNNING"`, the snapshot decision as detail, `"P1 : LOCKED"`-style execution lock for the running PID, and dispatch `"LOCKED (T2)"` when `states().get(runningPid)` is `ProcessState.RUNNING_T2` or `"ACTIVE"` otherwise.
 
 ## Inputs and outputs
+
 - Inputs: a `SimulationState` providing algorithm, quantum, context switch, aging divisor, tick, max tick, workload, timeline span, and result, plus snapshots reached through `SimulationQueries`.
 - Outputs: updates to all `StringProperty` labels; these are the properties exposed by `SimulationState` for FXML binding.
 
 ## Events, state, and threading
+
 All state is held in JavaFX `StringProperty` instances, so setting a label emits a JavaFX invalidation/change event for any bound control. This class registers no listeners of its own; it is driven by `SimulationState`, which calls `updateMetrics` on recompute and `update` on tick changes, workload/preset changes, and recompute. Multiple `snapshotAt` calls are made per update, each returning the same immutable snapshot for the current tick. There is no locking or thread handoff; updates are assumed to occur on the JavaFX application thread.
 
 ## Invariants and edge cases
+
 - `updateMetrics` is a no-op when no result exists, leaving the literal defaults in place.
 - Snapshot-derived labels fall back to zero counts, empty lists, or `"—"` when no snapshot is available.
 - The aging decay and visualization progress values guard division by zero through `max(1, agingDivisor)` or `max(1, quantum)`.
@@ -60,6 +69,7 @@ All state is held in JavaFX `StringProperty` instances, so setting a label emits
 - Default strings are illustrative placeholders, not computed values, until the first `update` call.
 
 ## Related files
+
 - `src/main/java/com/duckos/model/state/SimulationState.java` — owns this helper and exposes its properties.
 - `src/main/java/com/duckos/model/state/SimulationQueries.java` — provides snapshot lookup, previous/next PID, CS counting, joining, and padding.
 - `src/main/java/com/duckos/data/SimulationResult.java` — source of metric values and process count.
@@ -68,4 +78,5 @@ All state is held in JavaFX `StringProperty` instances, so setting a label emits
 - `src/main/resources/com/duckos/views/cockpit/SimulationCockpit.fxml` — binds these labels into the cockpit UI.
 
 ## Verification
+
 - None — no `StateCheck`, `CommandStateCheck`, or `FxmlCheck` harness sources are present in this repository.

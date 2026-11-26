@@ -39,7 +39,8 @@ public class SimulationCockpitController implements SimulationViewController {
   private static final int SPEED_MAX = 8;
   private static final int SPEED_DEFAULT = 1;
   private static final int SPEED_STEP = 1;
-  private static final String CSV_HEADER = "pid,type,arrival,burst,finish,wait,turnaround,response\n";
+  private static final String CSV_HEADER =
+      "pid,type,arrival,burst,finish,wait,turnaround,response\n";
   private static final String STYLE_TRANSPORT_ACTIVE = "transport-active";
   private static final String STYLE_TRANSPORT_IDLE = "transport-idle";
   private static final String STYLE_TRANSPORT_REDO = "transport-redo";
@@ -50,104 +51,56 @@ public class SimulationCockpitController implements SimulationViewController {
 
   private final SimulationState state;
   private final Consumer<SimulationChange> changeListener = this::onSimulationChanged;
-  private Runnable onShowConfig = () -> {
-  };
-  private Runnable onShowQueues = () -> {
-  };
+  private Runnable onShowConfig = () -> {};
+  private Runnable onShowQueues = () -> {};
   private CockpitRenderer renderer;
   private CockpitPlayback playback;
-  @FXML
-  private Button algorithmAcsBtn;
-  @FXML
-  private Button algorithmSrtfBtn;
-  @FXML
-  private Label paramBadge;
-  @FXML
-  private Button editParamsBtn;
-  @FXML
-  private Button workloadTc1Btn;
-  @FXML
-  private Button workloadTc2Btn;
-  @FXML
-  private Button workloadCustomBtn;
-  @FXML
-  private Button btnPrev;
-  @FXML
-  private Button btnPlay;
-  @FXML
-  private Label playIcon;
-  @FXML
-  private Label playText;
-  @FXML
-  private Button btnNext;
-  @FXML
-  private Button btnReset;
-  @FXML
-  private Spinner<Integer> speedInput;
-  @FXML
-  private Label clockDisplay;
-  @FXML
-  private Label clockTotal;
-  @FXML
-  private Label throughputLabel;
-  @FXML
-  private StackPane ganttContainer;
-  @FXML
-  private HBox ganttBlocks;
-  @FXML
-  private HBox timeRuler;
-  @FXML
-  private HBox legendItems;
-  @FXML
-  private Region playhead;
-  @FXML
-  private Label activeCoreTitle;
-  @FXML
-  private Label activeCoreStatus;
-  @FXML
-  private Label activeCoreDetail;
-  @FXML
-  private Label csRemaining;
-  @FXML
-  private VBox tier1Items;
-  @FXML
-  private VBox tier2Items;
-  @FXML
-  private Label tier1Summary;
-  @FXML
-  private Label tier2Summary;
-  @FXML
-  private Label demotionText;
-  @FXML
-  private Label avgTurnaround;
-  @FXML
-  private Label avgWaiting;
-  @FXML
-  private Label avgResponse;
-  @FXML
-  private Label csCost;
-  @FXML
-  private Label csCostDetail;
-  @FXML
-  private Label telemetryCount;
-  @FXML
-  private Label avgTurnaroundNote;
-  @FXML
-  private Label avgWaitingNote;
-  @FXML
-  private Label avgResponseNote;
-  @FXML
-  private TableView<TelemetryRow> telemetryTable;
-  @FXML
-  private Canvas tradeoffCanvas;
-  @FXML
-  private Label optimalQLabel;
-  @FXML
-  private Label selectedQLabel;
-  @FXML
-  private Button exportBtn;
-  @FXML
-  private Button viewInternalsBtn;
+  @FXML private Button algorithmAcsBtn;
+  @FXML private Button algorithmSrtfBtn;
+  @FXML private Label paramBadge;
+  @FXML private Button editParamsBtn;
+  @FXML private Button workloadTc1Btn;
+  @FXML private Button workloadTc2Btn;
+  @FXML private Button workloadCustomBtn;
+  @FXML private Button btnPrev;
+  @FXML private Button btnPlay;
+  @FXML private Label playIcon;
+  @FXML private Label playText;
+  @FXML private Button btnNext;
+  @FXML private Button btnReset;
+  @FXML private Spinner<Integer> speedInput;
+  @FXML private Label clockDisplay;
+  @FXML private Label clockTotal;
+  @FXML private Label throughputLabel;
+  @FXML private StackPane ganttContainer;
+  @FXML private HBox ganttBlocks;
+  @FXML private HBox timeRuler;
+  @FXML private HBox legendItems;
+  @FXML private Region playhead;
+  @FXML private Label activeCoreTitle;
+  @FXML private Label activeCoreStatus;
+  @FXML private Label activeCoreDetail;
+  @FXML private Label csRemaining;
+  @FXML private VBox tier1Items;
+  @FXML private VBox tier2Items;
+  @FXML private Label tier1Summary;
+  @FXML private Label tier2Summary;
+  @FXML private Label demotionText;
+  @FXML private Label avgTurnaround;
+  @FXML private Label avgWaiting;
+  @FXML private Label avgResponse;
+  @FXML private Label csCost;
+  @FXML private Label csCostDetail;
+  @FXML private Label telemetryCount;
+  @FXML private Label avgTurnaroundNote;
+  @FXML private Label avgWaitingNote;
+  @FXML private Label avgResponseNote;
+  @FXML private TableView<TelemetryRow> telemetryTable;
+  @FXML private Canvas tradeoffCanvas;
+  @FXML private Label optimalQLabel;
+  @FXML private Label selectedQLabel;
+  @FXML private Button exportBtn;
+  @FXML private Button viewInternalsBtn;
 
   // Role: Initialize SimulationCockpitController
   public SimulationCockpitController() {
@@ -173,33 +126,45 @@ public class SimulationCockpitController implements SimulationViewController {
 
   // Role: Store on show config
   public void setOnShowConfig(final Runnable callback) {
-    // Stage 1: Store the supplied value
     onShowConfig = callback;
   }
 
   // Role: Store on show queues
   public void setOnShowQueues(final Runnable callback) {
-    // Stage 1: Store the supplied value
     onShowQueues = callback;
   }
 
   // Role: Open the parameter editor
   @FXML
   private void editParameters() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     onShowConfig.run();
   }
 
   // Role: Write telemetry rows to a CSV file
   @FXML
   private void exportTelemetry() {
-    // Stage 1: Open the output file.
+    // Stage 1: Open the output file
     StringBuilder csv = new StringBuilder(CSV_HEADER);
-    state.getTelemetryRows().forEach(row -> csv.append(row.getPid()).append(',')
-        .append(row.getType()).append(',').append(row.getArrival()).append(',')
-        .append(row.getBurst()).append(',').append(row.getFinish()).append(',')
-        .append(row.getWait()).append(',').append(row.getTurnaround()).append(',')
-        .append(row.getResponse()).append('\n'));
+    state
+        .getTelemetryRows()
+        .forEach(row ->
+            csv.append(row.getPid())
+                .append(',')
+                .append(row.getType())
+                .append(',')
+                .append(row.getArrival())
+                .append(',')
+                .append(row.getBurst())
+                .append(',')
+                .append(row.getFinish())
+                .append(',')
+                .append(row.getWait())
+                .append(',')
+                .append(row.getTurnaround())
+                .append(',')
+                .append(row.getResponse())
+                .append('\n'));
     ClipboardContent content = new ClipboardContent();
     content.putString(csv.toString());
     Clipboard.getSystemClipboard().setContent(content);
@@ -239,43 +204,58 @@ public class SimulationCockpitController implements SimulationViewController {
 
     // Stage 2: Apply initial model state
     renderer = new CockpitRenderer(state);
-    speedInput.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(
-        SPEED_MIN, SPEED_MAX, SPEED_DEFAULT, SPEED_STEP));
-    playback = new CockpitPlayback(state, speedInput, playhead, ganttContainer,
-        tier1Items, tier2Items, renderer);
-    speedInput.valueProperty().addListener((obs, oldValue, speed) -> playback.rebuildTicker());
+    speedInput.setValueFactory(
+        new SpinnerValueFactory.IntegerSpinnerValueFactory(
+            SPEED_MIN, SPEED_MAX, SPEED_DEFAULT, SPEED_STEP));
+    playback =
+        new CockpitPlayback(
+            state, speedInput, playhead, ganttContainer, tier1Items, tier2Items, renderer);
 
-    state.runningProperty().addListener((obs, oldValue, running) -> {
-      playback.setRunning(running);
-      updateTransportButtons();
-    });
+    state
+        .runningProperty()
+        .addListener((obs, oldValue, running) -> {
+          playback.setRunning(running);
+          updateTransportButtons();
+        });
 
-    ListChangeListener<TimelineSegment> timelineListener = change -> {
-      renderer.renderTimeline(ganttBlocks, ganttContainer, playhead);
-      renderer.renderRuler(timeRuler, ganttContainer);
-    };
+    ListChangeListener<TimelineSegment> timelineListener =
+        change -> {
+          renderer.renderTimeline(ganttBlocks, ganttContainer, playhead);
+          renderer.renderRuler(timeRuler, ganttContainer);
+        };
     state.getTimelineSegments().addListener(timelineListener);
-    state.timelineSpanProperty().addListener((obs, oldValue, newValue) -> {
-      renderer.renderTimeline(ganttBlocks, ganttContainer, playhead);
-      renderer.renderRuler(timeRuler, ganttContainer);
-    });
+    state
+        .timelineSpanProperty()
+        .addListener((obs, oldValue, newValue) -> {
+          renderer.renderTimeline(ganttBlocks, ganttContainer, playhead);
+          renderer.renderRuler(timeRuler, ganttContainer);
+        });
 
-    state.getTier1Entries()
-        .addListener((ListChangeListener<QueueEntry>) change -> renderer.renderQueueCards(tier1Items, tier2Items));
-    state.getTier2Entries()
-        .addListener((ListChangeListener<QueueEntry>) change -> renderer.renderQueueCards(tier1Items, tier2Items));
+    state
+        .getTier1Entries()
+        .addListener(
+            (ListChangeListener<QueueEntry>)
+                change -> renderer.renderQueueCards(tier1Items, tier2Items));
+    state
+        .getTier2Entries()
+        .addListener(
+            (ListChangeListener<QueueEntry>)
+                change -> renderer.renderQueueCards(tier1Items, tier2Items));
 
-    ChangeListener<Number> resizeListener = (obs, oldValue, newValue) -> {
-      renderer.renderTimeline(ganttBlocks, ganttContainer, playhead);
-      renderer.renderRuler(timeRuler, ganttContainer);
-      renderer.drawTradeoffChart(tradeoffCanvas);
-    };
+    ChangeListener<Number> resizeListener =
+        (obs, oldValue, newValue) -> {
+          renderer.renderTimeline(ganttBlocks, ganttContainer, playhead);
+          renderer.renderRuler(timeRuler, ganttContainer);
+          renderer.drawTradeoffChart(tradeoffCanvas);
+        };
     ganttContainer.widthProperty().addListener(resizeListener);
     tradeoffCanvas.widthProperty().addListener(resizeListener);
     tradeoffCanvas.heightProperty().addListener(resizeListener);
 
-    state.tickProperty()
-        .addListener((obs, oldValue, newValue) -> playback.animateTick(oldValue.intValue(), newValue.intValue()));
+    state
+        .tickProperty()
+        .addListener((obs, oldValue, newValue) ->
+            playback.animateTick(oldValue.intValue(), newValue.intValue()));
     state.canUndoProperty().addListener((obs, oldValue, newValue) -> updateTransportButtons());
     state.canRedoProperty().addListener((obs, oldValue, newValue) -> updateTransportButtons());
 
@@ -290,83 +270,83 @@ public class SimulationCockpitController implements SimulationViewController {
     renderer.updatePlayhead(playhead, ganttContainer);
   }
 
-  // Role: Toggle play and pause state.
+  // Role: Toggle play and pause state
   @FXML
   private void playPause() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     state.setRunning(!state.isRunning());
     updateTransportButtons();
   }
 
-  // Role: Move one tick forward.
+  // Role: Move one tick forward
   @FXML
   private void redoStep() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     state.stepForward();
   }
 
-  // Role: Reset state to defaults.
+  // Role: Reset state to defaults
   @FXML
   private void resetSimulation() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     state.resetTick();
     updateTransportButtons();
   }
 
-  // Role: Select the active-workload preset.
+  // Role: Select the active-workload preset
   @FXML
   private void selectActive() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     state.applyPreset(Preset.ACTIVE);
     updateWorkloadButtons();
   }
 
-  // Role: Select the baseline preset.
+  // Role: Select the baseline preset
   @FXML
   private void selectBaseline() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     state.applyPreset(Preset.BASELINE);
     updateWorkloadButtons();
   }
 
-  // Role: Select the custom preset.
+  // Role: Select the custom preset
   @FXML
   private void selectCustom() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     onShowConfig.run();
   }
 
-  // Role: Select the ACS algorithm.
+  // Role: Select the ACS algorithm
   @FXML
   private void toggleAcs() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     state.setAlgorithm(Algorithm.ACS);
   }
 
-  // Role: Select the SJF algorithm.
+  // Role: Select the SJF algorithm
   @FXML
   private void toggleSrtf() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     state.setAlgorithm(Algorithm.SJF);
   }
 
-  // Role: Move one tick backward.
+  // Role: Move one tick backward
   @FXML
   private void undoStep() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     state.undo();
   }
 
-  // Role: Open the queue-architecture view.
+  // Role: Open the queue-architecture view
   @FXML
   private void viewInternals() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     onShowQueues.run();
   }
 
-  // Role: Refresh the view after a model change.
+  // Role: Refresh the view after a model change
   private void onSimulationChanged(final SimulationChange change) {
-    // Stage 1: Ignore unrelated changes.
+    // Stage 1: Ignore unrelated changes
     switch (change) {
       case CONFIG -> {
         playback.stopTickAnimations();
@@ -393,16 +373,15 @@ public class SimulationCockpitController implements SimulationViewController {
     }
   }
 
-  // Role: Apply selected styling to a button.
+  // Role: Apply selected styling to a button
   private void setSelected(final Button button, final boolean selected) {
-    // Stage 1: Store the supplied value.
     button.getStyleClass().removeAll(STYLE_WORKLOAD_SELECTED, STYLE_WORKLOAD_IDLE);
     button.getStyleClass().add(selected ? STYLE_WORKLOAD_SELECTED : STYLE_WORKLOAD_IDLE);
   }
 
-  // Role: Sync algorithm button state with the model.
+  // Role: Sync algorithm button state with the model
   private void updateAlgorithmButtons() {
-    // Stage 1: Read current state.
+    // Stage 1: Read current state
     boolean acs = state.getAlgorithm() == Algorithm.ACS;
     algorithmAcsBtn.getStyleClass().removeAll(STYLE_SEGMENT_SELECTED, STYLE_SEGMENT_IDLE);
     algorithmSrtfBtn.getStyleClass().removeAll(STYLE_SEGMENT_SELECTED, STYLE_SEGMENT_IDLE);
@@ -410,9 +389,9 @@ public class SimulationCockpitController implements SimulationViewController {
     algorithmSrtfBtn.getStyleClass().add(acs ? STYLE_SEGMENT_IDLE : STYLE_SEGMENT_SELECTED);
   }
 
-  // Role: Sync playback button state with the model.
+  // Role: Sync playback button state with the model
   private void updateTransportButtons() {
-    // Stage 1: Read current state.
+    // Stage 1: Read current state
     boolean running = state.isRunning();
     playText.setText(running ? TEXT_RUN : TEXT_HALT);
     playIcon.setText(running ? ICON_PAUSE : ICON_PLAY);
@@ -425,9 +404,9 @@ public class SimulationCockpitController implements SimulationViewController {
     }
   }
 
-  // Role: Sync preset button state with the model.
+  // Role: Sync preset button state with the model
   private void updateWorkloadButtons() {
-    // Stage 1: Read current state.
+    // Stage 1: Read current state
     Preset preset = state.getPreset();
     setSelected(workloadTc1Btn, preset == Preset.BASELINE);
     setSelected(workloadTc2Btn, preset == Preset.ACTIVE);

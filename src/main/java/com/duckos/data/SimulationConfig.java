@@ -4,8 +4,8 @@ import com.duckos.enums.Algorithm;
 
 // Role: Holds normalized scheduler parameters
 
-public record SimulationConfig(Algorithm algorithm, int quantum, int contextSwitch,
-    int agingDivisor) {
+public record SimulationConfig(
+    Algorithm algorithm, int quantum, int contextSwitch, int agingDivisor) {
 
   public SimulationConfig {
     if (quantum < 1) {

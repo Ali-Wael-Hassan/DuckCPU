@@ -4,9 +4,11 @@
 > quantum into Tier 2, and dispatches Tier 2 by aged priority without preemption.
 
 ## Location
+
 `src/main/java/com/duckos/model/scheduler/AdaptiveContainerScheduler.java`
 
 ## Dependencies
+
 - `Scheduler` — superclass providing config, slot factories, `safetyLimit()`, `effectivePriorities()`, `snapshot()`, and `finish()`.
 - `com.duckos.data.ProcessControlBlock` — runtime process objects with remaining time, tier, state, and timing fields.
 - `com.duckos.enums.ProcessState` — `NEW`, `READY_T1`, `RUNNING_T1`, `READY_T2`, `RUNNING_T2`, `DONE`.
@@ -19,6 +21,7 @@
 - `java.util.HashMap`, `Map` — Tier 2 wait map passed to `snapshot()`.
 
 ## Fields and constants
+
 - `private static final String NONE = "—"` — placeholder for empty demotion and reason fields.
 - No instance fields. All simulation state is local to `simulate()`: `runtime`,
   `tier1`, `tier2`, `slots`, `snapshots`, `pending`, `contextSwitches`, `limit`,
@@ -28,6 +31,7 @@
   color constants from `Scheduler`.
 
 ## API and hooks
+
 - `public AdaptiveContainerScheduler(SimulationConfig config)` — passes the config to the superclass.
 - `public SimulationResult simulate(List<ProcessControlBlock> specs)` — override containing the full simulation loop.
 - `private ProcessControlBlock selectHighestPriority(List<ProcessControlBlock> tier2, int tick)` — picks and removes the Tier 2 waiter with the best aged priority.
@@ -39,6 +43,7 @@
 - `private TickSnapshot snap(...)` — fills Tier 2 waits and calls the inherited `snapshot()` helper.
 
 ## How it works
+
 `simulate()` starts with `runtimeCopies(specs)` and derives a loop bound with
 `safetyLimit()`. The loop performs these steps:
 
@@ -68,18 +73,21 @@ values for `READY_T2` processes and delegates map copying to `snapshot()`.
 `simulate()` ends with `finish(runtime, slots, snapshots, contextSwitches)`.
 
 ## Inputs and outputs
+
 - Inputs: the `SimulationConfig` supplied at construction and the process specs passed to `simulate`.
 - Outputs: a `SimulationResult` with compressed timeline segments, one snapshot
   per emitted tick, a demotion matrix, runtime PCBs, context-switch counts, and
   average metrics.
 
 ## Events, state, and threading
+
 The class has no fields, so it keeps no state between calls. It mutates only
 runtime copies and leaves caller-owned specs unchanged. There are no observable
 properties, listeners, or events. Execution is synchronous on the calling
 thread and unsynchronized.
 
 ## Invariants and edge cases
+
 - Tier 1 is FIFO: arrivals append to the deque and only the head is selected.
 - A process is demoted only after consuming a full quantum with work remaining.
 - Tier 2 holds the core until completion; aging affects only the next selection.
@@ -91,6 +99,7 @@ thread and unsynchronized.
 - `safetyLimit()` bounds the loop even for malformed inputs.
 
 ## Related files
+
 - `src/main/java/com/duckos/model/scheduler/Scheduler.java` — superclass and shared helpers.
 - `src/main/java/com/duckos/model/scheduler/PreemptiveSJF.java` — alternative single-queue algorithm.
 - `src/main/java/com/duckos/model/state/SimulationState.java` — selects this scheduler for `Algorithm.ACS`.
@@ -98,4 +107,5 @@ thread and unsynchronized.
 - `src/main/java/com/duckos/data/TickSnapshot.java` — per-tick record consumed by views and texts.
 
 ## Verification
+
 - No harness source is committed. Worked traces are in `docs/testcases.md`.

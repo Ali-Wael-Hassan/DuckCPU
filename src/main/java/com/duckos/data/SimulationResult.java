@@ -4,7 +4,6 @@ import java.util.List;
 
 // Role: Bundles scheduler outputs and aggregate metrics
 
-/** Complete output of one scheduler run. */
 public class SimulationResult {
 
   private final List<TimelineSegment> timeline;
@@ -19,9 +18,16 @@ public class SimulationResult {
   private final double averageResponse;
 
   // Role: Initialize SimulationResult
-  public SimulationResult(List<TimelineSegment> timeline, List<TickSnapshot> snapshots,
-      List<DemotionMatrixRow> demotionMatrix, List<ProcessControlBlock> processes, int totalTicks,
-      int contextSwitches, int contextSwitchTicks, double averageWaiting, double averageTurnaround,
+  public SimulationResult(
+      List<TimelineSegment> timeline,
+      List<TickSnapshot> snapshots,
+      List<DemotionMatrixRow> demotionMatrix,
+      List<ProcessControlBlock> processes,
+      int totalTicks,
+      int contextSwitches,
+      int contextSwitchTicks,
+      double averageWaiting,
+      double averageTurnaround,
       double averageResponse) {
     // Stage 1: Prepare state
     this.timeline = List.copyOf(timeline);

@@ -3,9 +3,11 @@
 > Package-private builder of observable table and list projections derived from a simulation result and the current tick.
 
 ## Location
+
 `src/main/java/com/duckos/model/state/SimulationViews.java`
 
 ## Dependencies
+
 - `java.util.ArrayList`, `Comparator`, `HashMap`, `List`, `Map` — row assembly, effective-priority sorting, PID lookup, and snapshot maps.
 - `com.duckos.data.DemotionMatrixRow`, `HeapEntry`, `PcbRow`, `QueueEntry`, `TelemetryRow`, `TimelineSegment` — observable row types produced here.
 - `com.duckos.data.ProcessControlBlock` — canonical process metadata used to enrich snapshot PIDs.
@@ -16,6 +18,7 @@
 - JavaFX: `IntegerProperty`, `SimpleIntegerProperty`, `FXCollections`, `ObservableList`.
 
 ## Fields and constants
+
 - `timelineSpan` — `IntegerProperty` with bean name `"timelineSpan"`, default `20`; holds `max(maxTick, result.totalTicks())`.
 - `timelineSegments` — `ObservableList<TimelineSegment>`; compressed result timeline plus optional `FUTURE` padding.
 - `telemetryRows` — `ObservableList<TelemetryRow>`; one row per process with timing metrics.
@@ -26,6 +29,7 @@
 - `pcbRows` — `ObservableList<PcbRow>`; one row per process with current state and synthetic addresses.
 
 ## API and hooks
+
 - `void updateStatic(SimulationResult result, int maxTick)` — package-private; rebuilds result-level lists and the timeline span.
 - `void updateTick(SimulationState state)` — package-private; rebuilds all tick-dependent lists.
 - `IntegerProperty timelineSpanProperty()` — package-private accessor used by `SimulationState` for tick clamping.
@@ -38,6 +42,7 @@
 - No explicit constructor; the implicit package-private constructor creates the properties and lists.
 
 ## How it works
+
 `updateStatic` starts by replacing the timeline with `result.timeline()`. `SimulationState` compresses consecutive equal slots into segments, so this list can be shorter than the number of ticks. If the simulation finished before `maxTick`, the method appends a single padding segment `new TimelineSegment(total, maxTick - total, "FUTURE", "SCHEDULED", "T<total>–T<maxTick>", "BACKGROUND")`. This FUTURE segment represents scheduled but unexecuted time and guarantees the visual timeline extends to the configured `maxTick`. `timelineSpan` is then set to `Math.max(maxTick, total)`, which also feeds `SimulationState.clampTick`. Telemetry rows are mapped from `result.processes()` using PID, type label, arrival, burst, `max(0, finishTick)`, and the three `max(0, ...)` timing values, plus the process color key. Demotion rows are copied from `result.demotionMatrix()`.
 
 `updateTick` returns immediately if `state.getResult()` is null. It resolves the snapshot with `SimulationQueries.snapshotAt(result, state.getTick())` and takes `tier1Pids()` and `tier2Pids()` from it, using empty lists when no snapshot exists. A `HashMap` built from `result.processes()` maps PIDs back to their `ProcessControlBlock` for color keys, base priority, slice usage, and remaining burst.
@@ -53,13 +58,16 @@ Heap entries are produced from a copy of the Tier 2 PID list sorted by effective
 PCB rows iterate over `result.processes()` in order. State comes from `snapshot.states()` with `ProcessState.NEW` as fallback, effective priority from `snapshot.effectivePriorities()` with the base priority as fallback, and wait from `snapshot.tier2Waits()` with zero fallback. Two synthetic hex addresses are generated from the row index: `0x00400000 + index * 0x1000` and `0x7FFF0000 - index * 0x100`. All lists are replaced with `setAll`, so JavaFX observers see list-change events.
 
 ## Inputs and outputs
+
 - Inputs: a `SimulationResult`, a `maxTick`, a `SimulationState` supplying the current tick and configuration, and snapshot maps from `SimulationQueries`.
 - Outputs: the updated `timelineSpan` property and the eight observable lists, all exposed to controllers by `SimulationState`.
 
 ## Events, state, and threading
+
 This class owns observable JavaFX lists and one `IntegerProperty`; every `setAll` or `set` emits the corresponding JavaFX change event to bound UI controls. It registers no listeners itself and is called synchronously by `SimulationState` during recompute and tick refresh. There is no locking or threading support; it assumes the JavaFX application thread. The `SimulationResult` and its snapshots are read-only here, and process metadata objects are only read, never mutated.
 
 ## Invariants and edge cases
+
 - `ringSlots` always contains eight entries; empty slots are placeholders rather than absent rows.
 - The FUTURE padding is added only when `result.totalTicks() < maxTick` and never when the simulation runs longer than `maxTick`; `timelineSpan` is always at least `maxTick`.
 - Placeholder rows keep tables non-empty for empty tiers and avoid special-case handling in controllers.
@@ -69,6 +77,7 @@ This class owns observable JavaFX lists and one `IntegerProperty`; every `setAll
 - A null snapshot yields `NEW` PCB states, base priorities, zero waits, and empty tier lists.
 
 ## Related files
+
 - `src/main/java/com/duckos/model/state/SimulationState.java` — owns this helper, exposes its lists, and uses `timelineSpan` for clamping.
 - `src/main/java/com/duckos/model/state/SimulationQueries.java` — supplies the clamped snapshot lookup.
 - `src/main/java/com/duckos/data/SimulationResult.java` — source of timeline, processes, and demotion matrix.
@@ -77,4 +86,5 @@ This class owns observable JavaFX lists and one `IntegerProperty`; every `setAll
 - `src/main/java/com/duckos/controllers/queues/QueueArchitectureController.java` — consumes ring, tier, and heap rows.
 
 ## Verification
+
 - None — no `StateCheck`, `CommandStateCheck`, or `FxmlCheck` harness sources are present in this repository.

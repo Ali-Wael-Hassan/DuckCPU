@@ -15,22 +15,24 @@ import java.util.concurrent.TimeUnit;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-// Role: Reads palette data from system and wallpaper sources.
+// Role: Reads palette data from system and wallpaper sources
 
-/** Readers for Noctalia and Xresources palette definitions. */
 final class PaletteSources {
 
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
-  // Role: Initialize PaletteSources.
+  // Role: Initialize PaletteSources
   private PaletteSources() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
   }
 
-  // Role: Build a palette snapshot from Noctalia settings.
-  static SystemPalette.Snapshot fromNoctalia(Map<String, String> config, Path settings,
-      String fallback, Map<String, Map<String, String>> builtIns) {
-    // Stage 1: Prepare state.
+  // Role: Build a palette snapshot from Noctalia settings
+  static SystemPalette.Snapshot fromNoctalia(
+      Map<String, String> config,
+      Path settings,
+      String fallback,
+      Map<String, Map<String, String>> builtIns) {
+    // Stage 1: Prepare state
     String theme = PalettePaths.normalizeTheme(config.getOrDefault("mode", fallback));
     String source = PalettePaths.trimToNull(config.get("source"));
 
@@ -41,8 +43,8 @@ final class PaletteSources {
       }
       String image = PalettePaths.trimToNull(wallpaper.get("path"));
       if (image != null) {
-        JsonNode generated = generateFromWallpaper(image,
-            PalettePaths.trimToNull(config.get("wallpaper_scheme")));
+        JsonNode generated =
+            generateFromWallpaper(image, PalettePaths.trimToNull(config.get("wallpaper_scheme")));
         Map<String, String> roles = flatten(generated, theme);
         if (roles != null) {
           return PaletteAssembler.assemble("Noctalia", theme, roles, builtIns);
@@ -52,8 +54,8 @@ final class PaletteSources {
 
     String community = PalettePaths.trimToNull(config.get("community_palette"));
     if (community != null) {
-      Path paletteFile = PalettePaths.noctaliaState().resolve("community-palettes")
-          .resolve(community + ".json");
+      Path paletteFile =
+          PalettePaths.noctaliaState().resolve("community-palettes").resolve(community + ".json");
       Map<String, String> roles = readPaletteVariant(paletteFile, theme);
       if (roles != null) {
         return PaletteAssembler.assemble("Noctalia " + community, theme, roles, builtIns);
@@ -62,8 +64,8 @@ final class PaletteSources {
 
     String custom = PalettePaths.trimToNull(config.get("custom_palette"));
     if (custom != null) {
-      Path paletteFile = PalettePaths.noctaliaConfig().resolve("palettes")
-          .resolve(custom + ".json");
+      Path paletteFile =
+          PalettePaths.noctaliaConfig().resolve("palettes").resolve(custom + ".json");
       Map<String, String> roles = readPaletteVariant(paletteFile, theme);
       if (roles != null) {
         return PaletteAssembler.assemble("Noctalia " + custom, theme, roles, builtIns);
@@ -72,9 +74,9 @@ final class PaletteSources {
     return null;
   }
 
-  // Role: Build a palette snapshot from Xresources.
+  // Role: Build a palette snapshot from Xresources
   static SystemPalette.Snapshot fromXresources(Map<String, Map<String, String>> builtIns) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     Path path = PalettePaths.home().resolve(".Xresources");
     if (!Files.isRegularFile(path)) {
       return null;
@@ -102,8 +104,10 @@ final class PaletteSources {
       return null;
     }
 
-    String background = PaletteAssembler.first(PaletteAssembler.resource(resources, "background"),
-        PaletteAssembler.resource(resources, "color0"));
+    String background =
+        PaletteAssembler.first(
+            PaletteAssembler.resource(resources, "background"),
+            PaletteAssembler.resource(resources, "color0"));
     if (background == null) {
       return null;
     }
@@ -111,57 +115,83 @@ final class PaletteSources {
     String foreground = PaletteAssembler.resource(resources, "foreground");
     Map<String, String> roles = new LinkedHashMap<>();
     roles.put("background", background);
-    roles.put("surface", PaletteAssembler.first(
-        PaletteAssembler.resource(resources, "color0"), background));
-    roles.put("surface_container", PaletteAssembler.first(
-        PaletteAssembler.resource(resources, "color18"),
-        PaletteAssembler.resource(resources, "color0"), background));
-    roles.put("surface_container_low", PaletteAssembler.first(
-        PaletteAssembler.resource(resources, "color0"), background));
-    roles.put("surface_container_high", PaletteAssembler.first(
-        PaletteAssembler.resource(resources, "color19"),
-        PaletteAssembler.resource(resources, "color18"),
-        PaletteAssembler.resource(resources, "color7"), background));
-    roles.put("surface_container_highest", PaletteAssembler.first(
-        PaletteAssembler.resource(resources, "color20"),
-        PaletteAssembler.resource(resources, "color19"),
-        PaletteAssembler.resource(resources, "color7"), background));
-    roles.put("surface_container_lowest", PaletteAssembler.first(
-        PaletteAssembler.resource(resources, "color0"), background));
-    roles.put("on_surface", PaletteAssembler.first(foreground,
-        PaletteAssembler.resource(resources, "color7")));
-    roles.put("on_surface_variant", PaletteAssembler.first(
-        PaletteAssembler.resource(resources, "color7"), foreground));
-    roles.put("outline_variant", PaletteAssembler.first(
-        PaletteAssembler.resource(resources, "color8"),
-        PaletteAssembler.resource(resources, "color7")));
-    roles.put("primary", PaletteAssembler.first(
-        PaletteAssembler.resource(resources, "color12"),
-        PaletteAssembler.resource(resources, "color4")));
+    roles.put(
+        "surface",
+        PaletteAssembler.first(PaletteAssembler.resource(resources, "color0"), background));
+    roles.put(
+        "surface_container",
+        PaletteAssembler.first(
+            PaletteAssembler.resource(resources, "color18"),
+            PaletteAssembler.resource(resources, "color0"),
+            background));
+    roles.put(
+        "surface_container_low",
+        PaletteAssembler.first(PaletteAssembler.resource(resources, "color0"), background));
+    roles.put(
+        "surface_container_high",
+        PaletteAssembler.first(
+            PaletteAssembler.resource(resources, "color19"),
+            PaletteAssembler.resource(resources, "color18"),
+            PaletteAssembler.resource(resources, "color7"),
+            background));
+    roles.put(
+        "surface_container_highest",
+        PaletteAssembler.first(
+            PaletteAssembler.resource(resources, "color20"),
+            PaletteAssembler.resource(resources, "color19"),
+            PaletteAssembler.resource(resources, "color7"),
+            background));
+    roles.put(
+        "surface_container_lowest",
+        PaletteAssembler.first(PaletteAssembler.resource(resources, "color0"), background));
+    roles.put(
+        "on_surface",
+        PaletteAssembler.first(foreground, PaletteAssembler.resource(resources, "color7")));
+    roles.put(
+        "on_surface_variant",
+        PaletteAssembler.first(PaletteAssembler.resource(resources, "color7"), foreground));
+    roles.put(
+        "outline_variant",
+        PaletteAssembler.first(
+            PaletteAssembler.resource(resources, "color8"),
+            PaletteAssembler.resource(resources, "color7")));
+    roles.put(
+        "primary",
+        PaletteAssembler.first(
+            PaletteAssembler.resource(resources, "color12"),
+            PaletteAssembler.resource(resources, "color4")));
     roles.put("on_primary", background);
-    roles.put("secondary", PaletteAssembler.first(
-        PaletteAssembler.resource(resources, "color13"),
-        PaletteAssembler.resource(resources, "color5")));
+    roles.put(
+        "secondary",
+        PaletteAssembler.first(
+            PaletteAssembler.resource(resources, "color13"),
+            PaletteAssembler.resource(resources, "color5")));
     roles.put("on_secondary", background);
-    roles.put("tertiary", PaletteAssembler.first(
-        PaletteAssembler.resource(resources, "color14"),
-        PaletteAssembler.resource(resources, "color6")));
+    roles.put(
+        "tertiary",
+        PaletteAssembler.first(
+            PaletteAssembler.resource(resources, "color14"),
+            PaletteAssembler.resource(resources, "color6")));
     roles.put("on_tertiary", background);
-    roles.put("error", PaletteAssembler.first(
-        PaletteAssembler.resource(resources, "color1"),
-        PaletteAssembler.resource(resources, "color9")));
+    roles.put(
+        "error",
+        PaletteAssembler.first(
+            PaletteAssembler.resource(resources, "color1"),
+            PaletteAssembler.resource(resources, "color9")));
     roles.put("on_error", background);
-    roles.put("hover", PaletteAssembler.first(
-        PaletteAssembler.resource(resources, "color20"),
-        PaletteAssembler.resource(resources, "color12")));
+    roles.put(
+        "hover",
+        PaletteAssembler.first(
+            PaletteAssembler.resource(resources, "color20"),
+            PaletteAssembler.resource(resources, "color12")));
     roles.put("shadow", background);
-    return PaletteAssembler.assemble(PalettePaths.isStylix() ? "Stylix" : "Xresources",
-        theme, roles, builtIns);
+    return PaletteAssembler.assemble(
+        PalettePaths.isStylix() ? "Stylix" : "Xresources", theme, roles, builtIns);
   }
 
-  // Role: Derive a palette from wallpaper colors.
+  // Role: Derive a palette from wallpaper colors
   private static JsonNode generateFromWallpaper(String image, String scheme) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     List<String> command = new ArrayList<>();
     command.add("noctalia");
     command.add("theme");
@@ -187,9 +217,9 @@ final class PaletteSources {
     }
   }
 
-  // Role: Read one palette variant from disk.
+  // Role: Read one palette variant from disk
   private static Map<String, String> readPaletteVariant(Path path, String theme) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     if (!Files.isRegularFile(path)) {
       return null;
     }
@@ -200,9 +230,9 @@ final class PaletteSources {
     }
   }
 
-  // Role: Flatten nested palette JSON into key-value pairs.
+  // Role: Flatten nested palette JSON into key-value pairs
   private static Map<String, String> flatten(JsonNode root, String theme) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     if (root == null || !root.isObject()) {
       return null;
     }
@@ -227,9 +257,9 @@ final class PaletteSources {
     return roles.isEmpty() ? null : roles;
   }
 
-  // Role: Read one section from a TOML file.
+  // Role: Read one section from a TOML file
   static Map<String, String> readTomlSection(Path path, String section) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     Map<String, String> values = new LinkedHashMap<>();
     if (path == null || !Files.isRegularFile(path)) {
       return values;
@@ -260,7 +290,7 @@ final class PaletteSources {
       }
     } catch (IOException exception) {
       // A missing or unreadable source simply means another palette source should be
-      // tried.
+      // tried
     }
     return values;
   }

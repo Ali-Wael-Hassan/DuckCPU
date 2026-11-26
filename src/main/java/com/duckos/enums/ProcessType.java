@@ -1,12 +1,8 @@
 package com.duckos.enums;
+
 // Role: Lists workload classes and their display metadata
 
-/**
- * Workload class of a process. Type drives the semantic color used across
- * views
- */
 public enum ProcessType {
-
   CPU_BOUND("CPU-Bound", "PRIMARY"),
   INTERACTIVE("Interactive", "TERTIARY"),
   BATCH("Batch", "SECONDARY");
@@ -25,7 +21,7 @@ public enum ProcessType {
 
   // Role: Return a safe copy of the process types
   public static ProcessType[] types() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     return TYPES.clone();
   }
 
@@ -37,13 +33,12 @@ public enum ProcessType {
 
   // Role: Return label
   public String getLabel() {
-    // Stage 1: Read the stored value
     return label;
   }
 
   // Role: Return the semantic color key for this type
   public String colorKey() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     return colorKey;
   }
 

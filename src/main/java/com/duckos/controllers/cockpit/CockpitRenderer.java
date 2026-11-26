@@ -19,9 +19,8 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
-// Role: Builds and updates cockpit visuals from simulation data.
+// Role: Builds and updates cockpit visuals from simulation data
 
-/** Renders the cockpit timeline, legend, playhead, queue cards, and trade-off chart. */
 final class CockpitRenderer {
 
   private static final double TICK_WIDTH = 64;
@@ -35,15 +34,15 @@ final class CockpitRenderer {
 
   private final SimulationState state;
 
-  // Role: Initialize CockpitRenderer.
+  // Role: Initialize CockpitRenderer
   CockpitRenderer(SimulationState state) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     this.state = state;
   }
 
-  // Role: Draw the time ruler above the Gantt chart.
+  // Role: Draw the time ruler above the Gantt chart
   void renderRuler(HBox timeRuler, StackPane ganttContainer) {
-    // Stage 1: Clear previous output.
+    // Stage 1: Clear previous output
     if (timeRuler == null) {
       return;
     }
@@ -62,33 +61,37 @@ final class CockpitRenderer {
     }
   }
 
-  // Role: Draw the Gantt legend from color keys.
+  // Role: Draw the Gantt legend from color keys
   void renderLegend(HBox legendItems) {
-    // Stage 1: Clear previous output.
+    // Stage 1: Clear previous output
     if (legendItems == null) {
       return;
     }
     // legend follows the process list
     legendItems.getChildren().clear();
     for (ProcessControlBlock process : state.getProcesses()) {
-      legendItems.getChildren().add(legendEntry(
-          "●  " + process.getPid() + " (" + process.getType().getLabel() + ")",
-          process.getColorKey()));
+      legendItems
+          .getChildren()
+          .add(
+              legendEntry(
+                  "●  " + process.getPid() + " (" + process.getType().getLabel() + ")",
+                  process.getColorKey()));
     }
     legendItems.getChildren().add(legendEntry(CS_LABEL, CS_COLOR_KEY));
   }
 
-  // Role: Draw timeline blocks from compressed segments.
+  // Role: Draw timeline blocks from compressed segments
   void renderTimeline(HBox ganttBlocks, StackPane ganttContainer, Region playhead) {
-    // Stage 1: Clear old blocks.
+    // Stage 1: Clear old blocks
     if (ganttBlocks == null) {
       return;
     }
     ganttBlocks.getChildren().clear();
     ganttBlocks.setSpacing(BLOCK_GAP);
-    List<TimelineSegment> segments = state.getTimelineSegments().stream()
-        .sorted(Comparator.comparingInt(TimelineSegment::getStart))
-        .toList();
+    List<TimelineSegment> segments =
+        state.getTimelineSegments().stream()
+            .sorted(Comparator.comparingInt(TimelineSegment::getStart))
+            .toList();
     int span = state.getTimelineSpan();
     for (TimelineSegment segment : segments) {
       span = Math.max(span, segment.getEnd());
@@ -111,8 +114,9 @@ final class CockpitRenderer {
       double width = Math.max(1, TICK_WIDTH * (end - start) - BLOCK_GAP);
       double offset = TICK_WIDTH * Math.max(0, start - cursor);
       Region block = new Region();
-      block.getStyleClass().addAll("gantt-block",
-          GANTT_STYLE_PREFIX + segment.getColorKey().toLowerCase());
+      block
+          .getStyleClass()
+          .addAll("gantt-block", GANTT_STYLE_PREFIX + segment.getColorKey().toLowerCase());
 
       VBox content = new VBox(2);
       content.setAlignment(Pos.CENTER_LEFT);
@@ -131,9 +135,9 @@ final class CockpitRenderer {
     updatePlayhead(playhead, ganttContainer);
   }
 
-  // Role: Move the playhead to the current tick.
+  // Role: Move the playhead to the current tick
   void updatePlayhead(Region playhead, StackPane ganttContainer) {
-    // Stage 1: Read current state.
+    // Stage 1: Read current state
     if (playhead == null || ganttContainer == null) {
       return;
     }
@@ -143,27 +147,29 @@ final class CockpitRenderer {
     playhead.setVisible(state.getTick() <= state.getTimelineSpan());
   }
 
-  // Role: Convert a tick number into a horizontal pixel offset.
+  // Role: Convert a tick number into a horizontal pixel offset
   double playheadX(int value) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     return TICK_WIDTH * value;
   }
 
-  // Role: Render Tier 1 and Tier 2 queue cards.
+  // Role: Render Tier 1 and Tier 2 queue cards
   void renderQueueCards(VBox tier1Items, VBox tier2Items) {
-    // Stage 1: Clear previous output.
+    // Stage 1: Clear previous output
     if (tier1Items == null || tier2Items == null) {
       return;
     }
-    tier1Items.getChildren().setAll(
-        state.getTier1Entries().stream().map(this::createQueueCard).toList());
-    tier2Items.getChildren().setAll(
-        state.getTier2Entries().stream().map(this::createQueueCard).toList());
+    tier1Items
+        .getChildren()
+        .setAll(state.getTier1Entries().stream().map(this::createQueueCard).toList());
+    tier2Items
+        .getChildren()
+        .setAll(state.getTier2Entries().stream().map(this::createQueueCard).toList());
   }
 
-  // Role: Draw the turnaround-versus-waiting tradeoff chart.
+  // Role: Draw the turnaround-versus-waiting tradeoff chart
   void drawTradeoffChart(Canvas tradeoffCanvas) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     if (tradeoffCanvas == null || tradeoffCanvas.getWidth() <= 1) {
       return;
     }
@@ -203,9 +209,9 @@ final class CockpitRenderer {
     gc.fillOval(width * 0.42 - 4, height * 0.92 - 4, 8, 8);
   }
 
-  // Role: Size the timeline strip and its container.
+  // Role: Size the timeline strip and its container
   private void configureWidths(Region strip, StackPane container, double timelineWidth) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     strip.setMinWidth(timelineWidth);
     strip.setPrefWidth(timelineWidth);
     strip.setMaxWidth(timelineWidth);
@@ -216,26 +222,26 @@ final class CockpitRenderer {
     }
   }
 
-  // Role: Size one ruler label to the tick width.
+  // Role: Size one ruler label to the tick width
   private void configureTickWidth(Label label) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     label.setMinWidth(TICK_WIDTH);
     label.setPrefWidth(TICK_WIDTH);
     label.setMaxWidth(TICK_WIDTH);
     label.setAlignment(Pos.CENTER);
   }
 
-  // Role: Create one legend label with its color class.
+  // Role: Create one legend label with its color class
   private Label legendEntry(String text, String colorKey) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     Label label = new Label(text);
     label.getStyleClass().add(LEGEND_STYLE_PREFIX + colorKey.toLowerCase());
     return label;
   }
 
-  // Role: Create one queue card visual.
+  // Role: Create one queue card visual
   private VBox createQueueCard(QueueEntry entry) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     VBox card = new VBox(6);
     card.getStyleClass().add("queue-card");
 

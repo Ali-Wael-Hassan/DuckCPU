@@ -350,7 +350,7 @@
 .gantt-secondary { -fx-background-color: {{gantt-secondary}}; }
 .gantt-error { -fx-background-color: {{gantt-error}}; }
 .gantt-surface { -fx-background-color: {{gantt-surface}}; }
-.gantt-background { -fx-background-color: {{background}}; -fx-opacity: 1; }
+.gantt-block.gantt-background { -fx-background-color: {{background}}; -fx-opacity: 1; }
 
 .gantt-label {
   -fx-font-family: "JetBrains Mono", "Consolas", monospace;

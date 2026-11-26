@@ -14,7 +14,7 @@ controllers bind JavaFX controls to those properties.
 
 The documentation covers every source and build file currently in the tree:
 
-- 38 Java files, including `module-info.java`
+- 39 Java files, including `module-info.java`
 - 4 FXML views
 - 2 resources: `theme-template.css` and `themes.json`
 - `pom.xml`
@@ -66,7 +66,7 @@ class.
 8. [ACS Tier 3](scheduling/acs-tier-3.md) for the aging formula and worked decisions.
 9. [Test cases](testcases.md) for the two expected ACS traces.
 10. `src/main/java/com/duckos/model/state/`: `SimulationState.java`, `SimulationViews.java`, `SimulationTexts.java`, then `SimulationQueries.java`.
-11. Controllers: `MainController.java`, `SimulationCockpitController.java`, `CockpitRenderer.java`, `CockpitPlayback.java`, `TestCaseConfigController.java`, and `QueueArchitectureController.java`.
+11. Controllers: `MainController.java`, `SimulationCockpitController.java`, `CockpitRenderer.java`, `CockpitPlayback.java`, `PlaybackSpeed.java`, `TestCaseConfigController.java`, and `QueueArchitectureController.java`.
 12. FXML views under `src/main/resources/com/duckos/views/` to match controls to controller fields.
 13. [Gantt implementation](gantt.md) with `CockpitRenderer.java` again for ruler and segment geometry.
 14. [Theme pipeline](theme.md) with `ThemeManager.java` and `src/main/java/com/duckos/theme/palette/`.
@@ -78,5 +78,6 @@ Per-file pages use backticked source paths rather than links, so they remain
 readable in plain Markdown viewers. The [file index](file-index.md) owns all
 links to per-file pages. Paths are relative to the repository root unless a
 page says otherwise. Java sources carry a one-line `// Role:` comment above
-each type, a `// Role:` comment above each method, and `// Stage N:` comments
-inside method bodies; use those as anchors while reading code.
+each type and method, plus `// Stage N:` comments inside non-accessor method
+bodies. Javadoc blocks are removed, and no comment ends with a period; use the
+`// Role:` and `// Stage N:` lines as anchors while reading code.

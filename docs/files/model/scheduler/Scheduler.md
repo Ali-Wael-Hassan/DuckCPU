@@ -3,9 +3,11 @@
 > Abstract standalone scheduler contract that turns configuration and process specs into a complete simulation result.
 
 ## Location
+
 `src/main/java/com/duckos/model/scheduler/Scheduler.java`
 
 ## Dependencies
+
 - `com.duckos.data.DemotionMatrixRow` — built from each emitted snapshot.
 - `com.duckos.data.ProcessControlBlock` — config specs, runtime copies, and metric computation.
 - `com.duckos.enums.ProcessState`, `ProcessTier` — state classification in snapshots and aging rules.
@@ -16,6 +18,7 @@
 - `java.util.ArrayList`, `HashMap`, `List`, `Map` — slot and snapshot assembly and map copies.
 
 ## Fields and constants
+
 - `KIND_PROCESS = "PROCESS"`, `KIND_CONTEXT_SWITCH = "CS"`, `KIND_IDLE = "IDLE"` — protected kind strings used in slots, snapshots, and segment labels.
 - `COLOR_ERROR = "ERROR"`, `COLOR_SURFACE = "SURFACE"` — protected color keys for context-switch and idle slots.
 - `DETAIL_PREFIX = "arr "` — private prefix for process-slot details.
@@ -23,6 +26,7 @@
 - `TickSlot` — protected record with components `tick`, `kind`, `pid`, `detail`, `colorKey`; the per-tick unit later compressed into timeline segments.
 
 ## API and hooks
+
 - `protected Scheduler(SimulationConfig config)` — stores the config; the class is abstract and cannot be instantiated directly.
 - `public abstract SimulationResult simulate(List<ProcessControlBlock> specs)` — the only abstract contract method; implementations must return a complete result.
 - `protected static TickSlot processSlot(int tick, ProcessControlBlock process, int remaining)`.
@@ -36,6 +40,7 @@
 - `private List<TimelineSegment> compress(List<TickSlot> slots)` — used only by `finish`.
 
 ## How it works
+
 The contract is standalone: an implementation receives only a `SimulationConfig` and a list of process specs, then returns a `SimulationResult`. It has no dependency on JavaFX state, controllers, or the singleton `SimulationState`; all presentation concerns stay outside.
 
 `TickSlot` is a small protected record describing one tick. `processSlot` builds detail text as `"arr <arrival>τ · <type label> · rem <remaining>τ"`, uses kind `"PROCESS"`, the process PID, and the process color key. `contextSwitchSlot` uses kind `"CS"`, PID `"CS"`, detail `"Switch <from> → <to>"`, and color key `"ERROR"`. `idleSlot` uses kind `"IDLE"`, PID `"IDLE"`, detail `"No ready process"`, and color key `"SURFACE"`.
@@ -49,13 +54,16 @@ The contract is standalone: an implementation receives only a `SimulationConfig`
 `finish` assembles the result. `compress` merges adjacent slots with equal `kind()`, `pid()`, and `detail()` (color key is not compared) into one `TimelineSegment` starting at the first slot's tick with length `end - first.tick`. The demotion matrix is derived by mapping `DemotionMatrixRow::from` over snapshots. Context-switch ticks are counted from slots with kind `"CS"`, while `contextSwitches` is the separate count supplied by the implementation. Waiting, turnaround, and response are summed only over processes with `finishTick() >= 0`, divided by `max(1, completed)`; unfinished processes therefore do not dilute the averages. The returned `SimulationResult` carries `slots.size()` as `totalTicks`.
 
 ## Inputs and outputs
+
 - Inputs: a `SimulationConfig` at construction, and a list of process specs to `simulate`.
 - Outputs: a `SimulationResult` containing a compressed timeline, one snapshot per tick, a demotion matrix, runtime PCBs, tick/switch counts, and average metrics. Helper outputs include `TickSlot`s, runtime copies, safety limit, and effective-priority maps.
 
 ## Events, state, and threading
+
 The base class holds one immutable `config` field and emits no events; it has no observable properties, listeners, or state mutations of its own. `simulate` is a synchronous call on the caller's thread. The only mutation in the base helpers is on the runtime copies created by `runtimeCopies`; caller-owned specs are never changed. Subclasses are expected to follow the same pattern. There is no synchronization, so concurrent calls with shared mutable spec objects are not supported.
 
 ## Invariants and edge cases
+
 - `simulate` must be implemented by every concrete subclass; the base class provides no default algorithm.
 - `runtimeCopies` resets all runtime fields, so previous simulation state cannot leak into a new run.
 - `safetyLimit` is deliberately generous and includes arrival time and a constant margin; the loop bound prevents non-terminating simulations.
@@ -65,6 +73,7 @@ The base class holds one immutable `config` field and emits no events; it has no
 - `compress` compares kind, PID, and detail but not color key; a color change alone does not split a segment.
 
 ## Related files
+
 - `src/main/java/com/duckos/model/scheduler/AdaptiveContainerScheduler.java` — concrete ACS implementation using these helpers.
 - `src/main/java/com/duckos/model/scheduler/PreemptiveSJF.java` — concrete SRTF implementation using these helpers.
 - `src/main/java/com/duckos/data/SimulationConfig.java` — immutable config record.
@@ -74,4 +83,5 @@ The base class holds one immutable `config` field and emits no events; it has no
 - `src/main/java/com/duckos/data/ProcessControlBlock.java` — spec and runtime type.
 
 ## Verification
+
 - None — no `StateCheck`, `CommandStateCheck`, or `FxmlCheck` harness sources are present in this repository.

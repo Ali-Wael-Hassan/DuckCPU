@@ -51,9 +51,17 @@ public final class PreemptiveSJF extends Scheduler {
       if (switchTarget != null) {
         if (switchTicksLeft > 0) {
           slots.add(contextSwitchSlot(tick, switchFrom, switchTarget.getPid()));
-          snapshots.add(snapshot(tick, KIND_CONTEXT_SWITCH, KIND_CONTEXT_SWITCH, runtime,
-              Map.of(), Map.of(), "-", "-",
-              "Context switch " + switchFrom + " -> " + switchTarget.getPid()));
+          snapshots.add(
+              snapshot(
+                  tick,
+                  KIND_CONTEXT_SWITCH,
+                  KIND_CONTEXT_SWITCH,
+                  runtime,
+                  Map.of(),
+                  Map.of(),
+                  "-",
+                  "-",
+                  "Context switch " + switchFrom + " -> " + switchTarget.getPid()));
           switchTicksLeft--;
           tick++;
         }
@@ -107,9 +115,17 @@ public final class PreemptiveSJF extends Scheduler {
       int remaining = running.getRemaining() - 1;
       running.setRemaining(remaining);
       slots.add(processSlot(tick, running, remaining));
-      snapshots.add(snapshot(tick, KIND_PROCESS, running.getPid(), runtime,
-          Map.of(), Map.of(), "—", "—",
-          "Shortest remaining: " + running.getPid() + " (" + remaining + "τ left)"));
+      snapshots.add(
+          snapshot(
+              tick,
+              KIND_PROCESS,
+              running.getPid(),
+              runtime,
+              Map.of(),
+              Map.of(),
+              "—",
+              "—",
+              "Shortest remaining: " + running.getPid() + " (" + remaining + "τ left)"));
       lastExecuted = running;
       tick++;
       if (remaining == 0) {

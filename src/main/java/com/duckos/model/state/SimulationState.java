@@ -38,12 +38,6 @@ import javafx.collections.ObservableList;
 
 // Role: Owns observable simulation state and recomputes results
 
-/**
- * Singleton in-memory source of truth. The config page owns the canonical
- * process list; both schedulers derive a full per-tick simulation from it and
- * every view renders a different projection of that single result
- * Views observe the model through their controllers
- */
 public final class SimulationState {
 
   private static final int DEFAULT_QUANTUM = 3;
@@ -65,7 +59,6 @@ public final class SimulationState {
 
   // Role: Return the singleton instance
   public static SimulationState getInstance() {
-    // Stage 1: Read the stored value
     return INSTANCE;
   }
 
@@ -79,22 +72,28 @@ public final class SimulationState {
   private boolean initializing = true;
   private SimulationResult result;
 
-  private final ObjectProperty<Algorithm> algorithm = new SimpleObjectProperty<>(this, "algorithm", Algorithm.ACS);
-  private final IntegerProperty quantum = new SimpleIntegerProperty(this, "quantum", DEFAULT_QUANTUM);
-  private final IntegerProperty contextSwitch = new SimpleIntegerProperty(this, "contextSwitch",
-      DEFAULT_CONTEXT_SWITCH);
-  private final IntegerProperty agingDivisor = new SimpleIntegerProperty(this, "agingDivisor", DEFAULT_AGING_DIVISOR);
+  private final ObjectProperty<Algorithm> algorithm =
+      new SimpleObjectProperty<>(this, "algorithm", Algorithm.ACS);
+  private final IntegerProperty quantum =
+      new SimpleIntegerProperty(this, "quantum", DEFAULT_QUANTUM);
+  private final IntegerProperty contextSwitch =
+      new SimpleIntegerProperty(this, "contextSwitch", DEFAULT_CONTEXT_SWITCH);
+  private final IntegerProperty agingDivisor =
+      new SimpleIntegerProperty(this, "agingDivisor", DEFAULT_AGING_DIVISOR);
   private final IntegerProperty tick = new SimpleIntegerProperty(this, "tick", DEFAULT_TICK);
-  private final IntegerProperty maxTick = new SimpleIntegerProperty(this, "maxTick", DEFAULT_MAX_TICK);
+  private final IntegerProperty maxTick =
+      new SimpleIntegerProperty(this, "maxTick", DEFAULT_MAX_TICK);
   private final BooleanProperty running = new SimpleBooleanProperty(this, "running", false);
-  private final ObjectProperty<Preset> preset = new SimpleObjectProperty<>(this, "preset", Preset.ACTIVE);
-  private final StringProperty workload = new SimpleStringProperty(this, "workload", DEFAULT_WORKLOAD);
+  private final ObjectProperty<Preset> preset =
+      new SimpleObjectProperty<>(this, "preset", Preset.ACTIVE);
+  private final StringProperty workload =
+      new SimpleStringProperty(this, "workload", DEFAULT_WORKLOAD);
 
   private final ObservableList<ProcessControlBlock> processes = FXCollections.observableArrayList();
 
   // Role: Initialize SimulationState
   private SimulationState() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     processes.addListener((ListChangeListener<ProcessControlBlock>) change -> recompute());
     algorithm.addListener((obs, oldValue, newValue) -> recompute());
     quantum.addListener((obs, oldValue, newValue) -> recompute());
@@ -116,14 +115,14 @@ public final class SimulationState {
 
   // Role: Register a simulation change listener
   public void addChangeListener(Consumer<SimulationChange> listener) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     changeListeners.remove(listener);
     changeListeners.add(listener);
   }
 
   // Role: Remove a simulation change listener
   public void removeChangeListener(Consumer<SimulationChange> listener) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     changeListeners.remove(listener);
   }
 
@@ -137,7 +136,7 @@ public final class SimulationState {
 
   // Role: Restore default parameters and processes
   public void resetDefaults() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     algorithm.set(Algorithm.ACS);
     quantum.set(DEFAULT_QUANTUM);
     contextSwitch.set(DEFAULT_CONTEXT_SWITCH);
@@ -149,7 +148,7 @@ public final class SimulationState {
 
   // Role: Apply a named workload preset
   public void applyPreset(Preset value) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     preset.set(value);
     switch (value) {
       case BASELINE -> {
@@ -178,9 +177,8 @@ public final class SimulationState {
   }
 
   // Role: Mark the workload as custom
-  /** Mark config as user-defined without overwriting numeric values. */
   public void markCustom() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     preset.set(Preset.CUSTOM);
     workload.set(CUSTOM_WORKLOAD);
     recompute();
@@ -188,7 +186,7 @@ public final class SimulationState {
 
   // Role: Generate a random workload
   public void randomizeWorkload() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     int index = 0;
     for (ProcessControlBlock process : processes) {
       process.setArrival(index == 0 ? 0 : RANDOM.nextInt(6));
@@ -202,21 +200,26 @@ public final class SimulationState {
 
   // Role: Add a process row to the workload
   public void addProcess() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     int number = processes.size() + 1;
     String pid = "P" + number;
     while (hasPid(pid)) {
       number++;
       pid = "P" + number;
     }
-    processes.add(new ProcessControlBlock(pid, number - 1, 2 + RANDOM.nextInt(6),
-        1 + RANDOM.nextInt(5), ProcessType.fromIndex(number - 1)));
+    processes.add(
+        new ProcessControlBlock(
+            pid,
+            number - 1,
+            2 + RANDOM.nextInt(6),
+            1 + RANDOM.nextInt(5),
+            ProcessType.fromIndex(number - 1)));
     markCustom();
   }
 
   // Role: Remove a process from the workload
   public void removeProcess(ProcessControlBlock process) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     if (processes.size() > 1) {
       processes.remove(process);
       markCustom();
@@ -225,7 +228,7 @@ public final class SimulationState {
 
   // Role: Advance the simulation by one tick
   public void advanceTick() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     int current = tick.get();
     int limit = Math.max(maxTick.get(), timelineSpanProperty().get());
     if (current < limit) {
@@ -237,7 +240,7 @@ public final class SimulationState {
 
   // Role: Move back one tick in history
   public void stepBack() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     undo();
   }
 
@@ -277,7 +280,7 @@ public final class SimulationState {
 
   // Role: Clear undo and redo history
   public void clearTickHistory() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     undoStack.clear();
     redoStack.clear();
     refreshHistory();
@@ -285,7 +288,7 @@ public final class SimulationState {
 
   // Role: Report whether undo is available
   public boolean canUndo() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     return canUndo.get();
   }
 
@@ -339,20 +342,19 @@ public final class SimulationState {
 
   // Role: Refresh undo and redo flags
   private void refreshHistory() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     canUndo.set(!undoStack.isEmpty());
     canRedo.set(!redoStack.isEmpty());
   }
 
   // Role: Check whether a PID already exists
   private boolean hasPid(String pid) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     return processes.stream().anyMatch(process -> process.getPid().equals(pid));
   }
 
   // Role: Replace the workload with the supplied processes
   private void setProcesses(ProcessControlBlock... values) {
-    // Stage 1: Store the supplied value
     processes.setAll(values);
   }
 
@@ -362,11 +364,12 @@ public final class SimulationState {
     if (result == null && initializing && processes.isEmpty()) {
       return;
     }
-    SimulationConfig config = new SimulationConfig(getAlgorithm(), getQuantum(), getContextSwitch(),
-        getAgingDivisor());
-    Scheduler scheduler = getAlgorithm() == Algorithm.ACS
-        ? new AdaptiveContainerScheduler(config)
-        : new PreemptiveSJF(config);
+    SimulationConfig config =
+        new SimulationConfig(getAlgorithm(), getQuantum(), getContextSwitch(), getAgingDivisor());
+    Scheduler scheduler =
+        getAlgorithm() == Algorithm.ACS
+            ? new AdaptiveContainerScheduler(config)
+            : new PreemptiveSJF(config);
     result = scheduler.simulate(new ArrayList<>(processes));
 
     // Stage 2: Run the selected scheduler
@@ -381,26 +384,24 @@ public final class SimulationState {
 
   // Role: Refresh views that depend on the current tick
   private void refreshTickViews() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     texts.update(this);
     views.updateTick(this);
   }
 
   // Role: Expose algorithm as an observable property
   public ObjectProperty<Algorithm> algorithmProperty() {
-    // Stage 1: Expose the observable property.
+    // Stage 1: Expose the observable property
     return algorithm;
   }
 
   // Role: Return algorithm
   public Algorithm getAlgorithm() {
-    // Stage 1: Read the stored value.
     return algorithm.get();
   }
 
   // Role: Store algorithm
   public void setAlgorithm(Algorithm value) {
-    // Stage 1: Store the supplied value.
     algorithm.set(value);
   }
 
@@ -412,31 +413,27 @@ public final class SimulationState {
 
   // Role: Return quantum
   public int getQuantum() {
-    // Stage 1: Read the stored value
     return quantum.get();
   }
 
-  // Role: Store quantum.
+  // Role: Store quantum
   public void setQuantum(int value) {
-    // Stage 1: Store the supplied value
     quantum.set(Math.max(MIN_QUANTUM, Math.min(MAX_QUANTUM, value)));
   }
 
   // Role: Expose context switch as an observable property
   public IntegerProperty contextSwitchProperty() {
-    // Stage 1: Expose the observable property.
+    // Stage 1: Expose the observable property
     return contextSwitch;
   }
 
   // Role: Return context switch
   public int getContextSwitch() {
-    // Stage 1: Read the stored value
     return contextSwitch.get();
   }
 
   // Role: Store context switch
   public void setContextSwitch(int value) {
-    // Stage 1: Store the supplied value
     contextSwitch.set(Math.max(MIN_CONTEXT_SWITCH, Math.min(MAX_CONTEXT_SWITCH, value)));
   }
 
@@ -448,13 +445,11 @@ public final class SimulationState {
 
   // Role: Return aging divisor
   public int getAgingDivisor() {
-    // Stage 1: Read the stored value
     return agingDivisor.get();
   }
 
   // Role: Store aging divisor
   public void setAgingDivisor(int value) {
-    // Stage 1: Store the supplied value.
     agingDivisor.set(Math.max(MIN_AGING_DIVISOR, Math.min(MAX_AGING_DIVISOR, value)));
   }
 
@@ -466,19 +461,17 @@ public final class SimulationState {
 
   // Role: Return tick
   public int getTick() {
-    // Stage 1: Read the stored value
     return tick.get();
   }
 
-  // Role: Store tick.
+  // Role: Store tick
   public void setTick(int value) {
-    // Stage 1: Store the supplied value
     applyTickWithHistory(value);
   }
 
   // Role: Clamp a tick into the valid range
   private int clampTick(int value) {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     return Math.max(0, Math.min(Math.max(maxTick.get(), getTimelineSpan()), value));
   }
 
@@ -490,13 +483,11 @@ public final class SimulationState {
 
   // Role: Return max tick
   public int getMaxTick() {
-    // Stage 1: Read the stored value
     return maxTick.get();
   }
 
   // Role: Return timeline span
   public int getTimelineSpan() {
-    // Stage 1: Read the stored value
     return views.timelineSpanProperty().get();
   }
 
@@ -514,13 +505,11 @@ public final class SimulationState {
 
   // Role: Report whether running
   public boolean isRunning() {
-    // Stage 1: Read the stored value
     return running.get();
   }
 
   // Role: Start or stop playback
   public void setRunning(boolean value) {
-    // Stage 1: Store the supplied value
     running.set(value);
   }
 
@@ -532,7 +521,6 @@ public final class SimulationState {
 
   // Role: Return preset
   public Preset getPreset() {
-    // Stage 1: Read the stored value
     return preset.get();
   }
 
@@ -544,67 +532,56 @@ public final class SimulationState {
 
   // Role: Return workload
   public String getWorkload() {
-    // Stage 1: Read the stored value
     return workload.get();
   }
 
   // Role: Return result
   public SimulationResult getResult() {
-    // Stage 1: Read the stored value
     return result;
   }
 
   // Role: Return processes
   public ObservableList<ProcessControlBlock> getProcesses() {
-    // Stage 1: Read the stored value
     return processes;
   }
 
   // Role: Return timeline segments
   public ObservableList<TimelineSegment> getTimelineSegments() {
-    // Stage 1: Read the stored value
     return views.timelineSegments();
   }
 
   // Role: Return telemetry rows
   public ObservableList<TelemetryRow> getTelemetryRows() {
-    // Stage 1: Read the stored value
     return views.telemetryRows();
   }
 
   // Role: Return demotion rows
   public ObservableList<DemotionMatrixRow> getDemotionRows() {
-    // Stage 1: Read the stored value
     return views.demotionRows();
   }
 
   // Role: Return ring slots
   public ObservableList<QueueEntry> getRingSlots() {
-    // Stage 1: Read the stored value
     return views.ringSlots();
   }
 
   // Role: Return tier1 entries
   public ObservableList<QueueEntry> getTier1Entries() {
-    // Stage 1: Read the stored value
     return views.tier1Entries();
   }
 
   // Role: Return tier2 entries
   public ObservableList<QueueEntry> getTier2Entries() {
-    // Stage 1: Read the stored value.
     return views.tier2Entries();
   }
 
   // Role: Return heap entries
   public ObservableList<HeapEntry> getHeapEntries() {
-    // Stage 1: Read the stored value
     return views.heapEntries();
   }
 
   // Role: Return pcb rows
   public ObservableList<PcbRow> getPcbRows() {
-    // Stage 1: Read the stored value.
     return views.pcbRows();
   }
 

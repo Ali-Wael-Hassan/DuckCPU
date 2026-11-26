@@ -4,9 +4,11 @@
 > shorter candidate appears, and charges a context switch on each dispatch change.
 
 ## Location
+
 `src/main/java/com/duckos/model/scheduler/PreemptiveSJF.java`
 
 ## Dependencies
+
 - `Scheduler` — superclass providing config, slot factories, `safetyLimit()`, `snapshot()`, and `finish()`.
 - `com.duckos.data.ProcessControlBlock` — runtime processes with remaining time, arrival, and PID.
 - `com.duckos.enums.ProcessState` — `NEW`, `READY_T1`, `RUNNING_T1`, `DONE`.
@@ -16,6 +18,7 @@
 - `java.util.ArrayList`, `List`, `Map` — slot and snapshot accumulation and empty priority/wait maps.
 
 ## Fields and constants
+
 - No instance fields. State is local to `simulate()`: `runtime`, `slots`,
   `snapshots`, `pending`, `contextSwitches`, `limit`, `tick`, `running`,
   `lastExecuted`, `switchTarget`, `switchFrom`, and `switchTicksLeft`.
@@ -23,11 +26,13 @@
   color constants from `Scheduler`.
 
 ## API and hooks
+
 - `public PreemptiveSJF(SimulationConfig config)` — passes the config to the superclass.
 - `public SimulationResult simulate(List<ProcessControlBlock> specs)` — override containing the full simulation loop.
 - `private static boolean precedes(ProcessControlBlock candidate, ProcessControlBlock incumbent)` — deterministic shortest-remaining-time ordering.
 
 ## How it works
+
 `simulate()` creates runtime copies with `runtimeCopies(specs)` and derives a
 loop bound with `safetyLimit()`. Each loop iteration performs these steps:
 
@@ -54,18 +59,21 @@ loop bound with `safetyLimit()`. Each loop iteration performs these steps:
 `simulate()` ends with `finish(runtime, slots, snapshots, contextSwitches)`.
 
 ## Inputs and outputs
+
 - Inputs: the `SimulationConfig` supplied at construction and the process specs passed to `simulate`.
 - Outputs: a `SimulationResult` with compressed timeline segments, one snapshot
   per emitted tick, a demotion matrix with placeholder tier fields, runtime
   PCBs, context-switch counts, and average metrics.
 
 ## Events, state, and threading
+
 The class has no fields and therefore no state between calls. It mutates only
 runtime copies, leaving caller-owned specs unchanged. There are no observable
 properties, listeners, or events. Execution is synchronous on the calling
 thread and unsynchronized.
 
 ## Invariants and edge cases
+
 - Selection is recomputed every tick, so a newly arrived shorter process can
   preempt immediately.
 - `precedes()` resolves equal remaining times by earlier arrival and then PID.
@@ -78,6 +86,7 @@ thread and unsynchronized.
 - `safetyLimit()` bounds the loop even for malformed inputs.
 
 ## Related files
+
 - `src/main/java/com/duckos/model/scheduler/Scheduler.java` — superclass and shared helpers.
 - `src/main/java/com/duckos/model/scheduler/AdaptiveContainerScheduler.java` — alternative two-tier algorithm.
 - `src/main/java/com/duckos/model/state/SimulationState.java` — selects this scheduler for `Algorithm.SJF`.
@@ -85,5 +94,6 @@ thread and unsynchronized.
 - `src/main/java/com/duckos/data/TickSnapshot.java` — per-tick record consumed by views and texts.
 
 ## Verification
+
 - No harness source is committed. The supplied reference traces in
   `docs/testcases.md` exercise ACS; no SJF-specific trace is supplied there.

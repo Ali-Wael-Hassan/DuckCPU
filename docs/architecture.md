@@ -10,15 +10,15 @@ FXML controls and delegate drawing to small helper classes.
 
 The major layers are:
 
-| Layer | Files | Responsibility |
-| --- | --- | --- |
-| Entry and shell | `App`, `MainController`, `MainLayout.fxml` | Start JavaFX, attach theme, host the three pages. |
-| Page controllers | `SimulationCockpitController`, `TestCaseConfigController`, `QueueArchitectureController` | Bind model properties, handle FXML actions, navigate between pages. |
-| Cockpit helpers | `CockpitRenderer`, `CockpitPlayback` | Draw timeline/legend/queues/chart; own ticker and animations. |
-| State facade | `SimulationState`, `SimulationViews`, `SimulationTexts`, `SimulationQueries` | Hold config, recompute results, expose observable lists and text. |
-| Scheduling model | `Scheduler`, `AdaptiveContainerScheduler`, `PreemptiveSJF` | Turn process specs plus config into a complete result. |
-| Data and enums | `Algorithm`, `Preset`, `ProcessControlBlock`, `SimulationConfig`, `SimulationResult`, `TickSnapshot`, and row types | Carry values between layers. |
-| Theme | `ThemeManager`, `ThemeMode`, palette package, `theme-template.css`, `themes.json` | Resolve palettes, generate CSS, expose colors to canvas/inline code. |
+| Layer            | Files                                                                                                               | Responsibility                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Entry and shell  | `App`, `MainController`, `MainLayout.fxml`                                                                          | Start JavaFX, attach theme, host the three pages.                    |
+| Page controllers | `SimulationCockpitController`, `TestCaseConfigController`, `QueueArchitectureController`                            | Bind model properties, handle FXML actions, navigate between pages.  |
+| Cockpit helpers  | `CockpitRenderer`, `CockpitPlayback`                                                                                | Draw timeline/legend/queues/chart; own ticker and animations.        |
+| State facade     | `SimulationState`, `SimulationViews`, `SimulationTexts`, `SimulationQueries`                                        | Hold config, recompute results, expose observable lists and text.    |
+| Scheduling model | `Scheduler`, `AdaptiveContainerScheduler`, `PreemptiveSJF`                                                          | Turn process specs plus config into a complete result.               |
+| Data and enums   | `Algorithm`, `Preset`, `ProcessControlBlock`, `SimulationConfig`, `SimulationResult`, `TickSnapshot`, and row types | Carry values between layers.                                         |
+| Theme            | `ThemeManager`, `ThemeMode`, palette package, `theme-template.css`, `themes.json`                                   | Resolve palettes, generate CSS, expose colors to canvas/inline code. |
 
 ## Startup
 
@@ -97,12 +97,13 @@ The tick listener in `SimulationState` calls `refreshTickViews()` and emits
 `SimulationQueries.snapshotAt()` clamps the tick into the snapshot list, so
 views always receive a valid snapshot when one exists.
 
-`CockpitPlayback` owns a JavaFX `Timeline` ticker. Each cycle calls
-`state.advanceTick()`. Speed changes call `rebuildTicker()`, which preserves the
-running state. The controller listens to `state.tickProperty()` and calls
-`playback.animateTick(from, to)`, which animates the playhead horizontally and
-pulses the queue cards. The renderer owns the playhead coordinate function:
-`x = TICK_WIDTH * tick`.
+`CockpitPlayback` owns a JavaFX `Timeline` ticker with a fixed 1000 ms key frame.
+Each cycle calls `state.advanceTick()`. `ticker.rateProperty()` is bound to the
+speed spinner through `PlaybackSpeed`, so changing speed retimes the existing
+ticker without rebuilding it or resetting elapsed time. The controller listens
+to `state.tickProperty()` and calls `playback.animateTick(from, to)`, which
+animates the playhead horizontally and pulses the queue cards. The renderer owns
+the playhead coordinate function: `x = TICK_WIDTH * tick`.
 
 ## Cockpit rendering
 
@@ -132,24 +133,27 @@ clipboard. Process type is included in the CSV and telemetry table.
 `SYSTEM`, `SYSTEM_PALETTE`, `LIGHT`, `DARK`. `MainController.toggleTheme()` calls
 `cycle()`.
 
-On `apply()`, `ThemeManager` resolves a theme name, loads or assembles a
-palette, writes `theme-template.css` with palette values substituted for
-`{{placeholder}}` tokens into a temporary CSS file, and sets that file as the
-scene's only stylesheet. `color(key)` and `paint(key)` expose the same palette
-to inline styles and canvas drawing.
+On `apply()`, `ThemeManager` uses cached detection data, substitutes palette
+values for `{{placeholder}}` tokens in `theme-template.css`, writes the result
+to a temporary CSS file, and sets that file as the scene's only stylesheet. It
+skips the write and stylesheet swap when generated text is unchanged.
+`color(key)` and `paint(key)` expose the same palette to inline styles and
+canvas drawing.
 
 `SYSTEM_PALETTE` mode uses `PaletteSources`, `PalettePaths`, and
 `PaletteAssembler` to read Noctalia or Stylix configuration and derive the full
-semantic palette. A daemon watcher polls every 20 seconds and uses
-`Platform.runLater(this::apply)` when the detected system theme or palette
-changes. See [Theme pipeline](theme.md).
+semantic palette. A daemon watcher and a single-thread refresh executor run
+detection and palette loading off the JavaFX thread; `refreshSystemState()` is
+synchronized and publishes only changed snapshots. `queueApply()` coalesces
+resulting UI work into one `Platform.runLater(this::apply)`. See
+[Theme pipeline](theme.md).
 
 ## Threading and lifecycle
 
 - Model mutation, controller handlers, JavaFX bindings, and rendering are expected to run on the JavaFX application thread.
 - `CockpitPlayback` animations run on the JavaFX animation system; `dispose()` stops the ticker and active animations.
 - `MainController.loadPage()` disposes `SimulationViewController` pages before replacing them, which removes change listeners and stops playback.
-- `ThemeManager`'s theme watcher is the only long-lived background thread. It is a daemon and posts UI work back with `Platform.runLater`.
+- `ThemeManager` owns the only long-lived background threads: a daemon watcher and a single daemon refresh executor. Detection and palette loading stay off the JavaFX thread; UI work is coalesced back with `Platform.runLater`.
 
 ## Important invariants
 

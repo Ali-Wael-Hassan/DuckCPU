@@ -27,7 +27,6 @@ public class QueueEntry {
 
   // Role: Return pid
   public String getPid() {
-    // Stage 1: Read the stored value
     return pid.get();
   }
 
@@ -39,7 +38,6 @@ public class QueueEntry {
 
   // Role: Return badge
   public String getBadge() {
-    // Stage 1: Read the stored value
     return badge.get();
   }
 
@@ -51,7 +49,6 @@ public class QueueEntry {
 
   // Role: Return detail
   public String getDetail() {
-    // Stage 1: Read the stored value
     return detail.get();
   }
 
@@ -63,7 +60,6 @@ public class QueueEntry {
 
   // Role: Return color key
   public String getColorKey() {
-    // Stage 1: Read the stored value.
     return colorKey.get();
   }
 
@@ -75,7 +71,6 @@ public class QueueEntry {
 
   // Role: Return progress
   public double getProgress() {
-    // Stage 1: Read the stored value
     return progress.get();
   }
 

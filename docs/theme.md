@@ -38,11 +38,13 @@ Missing resources throw `IllegalStateException`.
 
 ## Resolution
 
-`apply()` decides the active palette:
+`apply()` decides the active palette from cached data:
 
-- `SYSTEM`: `detectSystemTheme()` returns `dark` or `light`; `activePalette()` uses `palettes.get(resolvedTheme)`.
+- `SYSTEM`: cached `detectedTheme` returns `dark` or `light`; `activePalette()` uses `palettes.get(resolvedTheme)`.
 - `LIGHT` / `DARK`: resolved theme is the lowercase mode name.
-- `SYSTEM_PALETTE`: `SystemPalette.load(detectSystemTheme(), palettes)` loads source roles and assembles a palette; `systemPalette` is stored for label and watcher comparison.
+- `SYSTEM_PALETTE`: cached `systemPalette` supplies the assembled palette when available; otherwise the built-in `dark` palette is used.
+
+Detection and `SystemPalette.load(...)` run in `refreshSystemState()` off the JavaFX thread, not inside `apply()`.
 
 `activePalette()` falls back to the built-in `dark` palette if a resolved key is
 missing. `color(key)` normalizes the key with lowercase, underscores to hyphens,
@@ -90,15 +92,17 @@ channels and emits a lowercase hex color.
 ```
 
 Each placeholder is replaced with the active palette value for that key, or
-`outline` as fallback, or an empty string if neither exists. `apply()` writes
-the result to a temporary file created with prefix `duckos-theme-` and suffix
-`.css`, marks it `deleteOnExit()`, and calls:
+`outline` as fallback, or an empty string if neither exists. `apply()` uses
+cached `detectedTheme` / `systemPalette` data and never runs desktop detection.
+It skips the write entirely when generated text equals `lastCss`. Otherwise it
+writes the result to a temporary file created with prefix `duckos-theme-` and
+suffix `.css`, marks it `deleteOnExit()`, and calls:
 
 ```java
 scene.getStylesheets().setAll(stylesheet.toUri().toASCIIString());
 ```
 
-The same temp file is rewritten on later theme changes.
+Unchanged CSS therefore does not cause a stylesheet swap or black frame.
 
 ## Label and canvas colors
 
@@ -121,14 +125,18 @@ inline queue progress bars call `color(key)` to set `-fx-accent`.
 
 ## Watcher
 
-`attachScene()` starts a daemon thread named `duckos-system-theme-watcher` once.
-Every 20 seconds it:
+`attachScene()` starts a daemon thread named `duckos-system-theme-watcher` once
+and submits `scheduleRefresh()` to a single daemon `duckos-theme-refresh`
+executor. The synchronized `refreshSystemState()` runs detection and, in
+`SYSTEM_PALETTE` mode, `SystemPalette.load(...)`, off the JavaFX thread. Every
+20 seconds the watcher calls that same method in `SYSTEM` and `SYSTEM_PALETTE`
+modes.
 
-- in `SYSTEM` mode, compares `detectSystemTheme()` with `resolvedTheme`;
-- in `SYSTEM_PALETTE` mode, reloads the system palette and compares palette, source, and theme.
-
-On a difference it calls `Platform.runLater(this::apply)`, keeping CSS mutation
-on the JavaFX application thread.
+`refreshSystemState()` publishes `detectedTheme` and `systemPalette` only when
+they change, then calls `queueApply()`. That method uses an `AtomicBoolean` to
+collapse multiple requests into one `Platform.runLater(this::apply)`, keeping
+CSS mutation on the JavaFX application thread and preventing overlapping
+stylesheet swaps.
 
 ## Gantt colors
 

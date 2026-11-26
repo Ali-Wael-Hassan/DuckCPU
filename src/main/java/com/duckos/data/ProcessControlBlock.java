@@ -11,31 +11,34 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 
-// Role: Holds static and runtime state for one simulated process.
+// Role: Holds static and runtime state for one simulated process
 
-/**
- * Process control block used as both config input and simulation runtime state
- */
 public class ProcessControlBlock {
 
   private final StringProperty pid = new SimpleStringProperty(this, "pid", "P1");
-  private final StringProperty tierLabel = new SimpleStringProperty(this, "tierLabel", "TIER 1 (Q0)");
+  private final StringProperty tierLabel =
+      new SimpleStringProperty(this, "tierLabel", "TIER 1 (Q0)");
   private final IntegerProperty arrival = new SimpleIntegerProperty(this, "arrival", 0);
   private final IntegerProperty burst = new SimpleIntegerProperty(this, "burst", 1);
   private final IntegerProperty priority = new SimpleIntegerProperty(this, "priority", 1);
-  private final ObjectProperty<ProcessType> type = new SimpleObjectProperty<>(this, "type", ProcessType.CPU_BOUND);
+  private final ObjectProperty<ProcessType> type =
+      new SimpleObjectProperty<>(this, "type", ProcessType.CPU_BOUND);
   private final StringProperty colorKey = new SimpleStringProperty(this, "colorKey", "PRIMARY");
 
   private final IntegerProperty remaining = new SimpleIntegerProperty(this, "remaining", 1);
   private final IntegerProperty sliceUsed = new SimpleIntegerProperty(this, "sliceUsed", 0);
   private final IntegerProperty firstRunTick = new SimpleIntegerProperty(this, "firstRunTick", -1);
   private final IntegerProperty finishTick = new SimpleIntegerProperty(this, "finishTick", -1);
-  private final IntegerProperty tier2EntryTick = new SimpleIntegerProperty(this, "tier2EntryTick", -1);
+  private final IntegerProperty tier2EntryTick =
+      new SimpleIntegerProperty(this, "tier2EntryTick", -1);
   private final IntegerProperty demotionTick = new SimpleIntegerProperty(this, "demotionTick", -1);
   private final IntegerProperty waitTicks = new SimpleIntegerProperty(this, "waitTicks", 0);
-  private final ObjectProperty<ProcessState> state = new SimpleObjectProperty<>(this, "state", ProcessState.NEW);
-  private final ObjectProperty<ProcessTier> tier = new SimpleObjectProperty<>(this, "tier", ProcessTier.T1);
-  private final StringProperty demotionReason = new SimpleStringProperty(this, "demotionReason", "");
+  private final ObjectProperty<ProcessState> state =
+      new SimpleObjectProperty<>(this, "state", ProcessState.NEW);
+  private final ObjectProperty<ProcessTier> tier =
+      new SimpleObjectProperty<>(this, "tier", ProcessTier.T1);
+  private final StringProperty demotionReason =
+      new SimpleStringProperty(this, "demotionReason", "");
 
   private int agingTick;
 
@@ -58,8 +61,8 @@ public class ProcessControlBlock {
   // Role: Create a detached copy of this process
   public ProcessControlBlock copy() {
     // Stage 1: Prepare state
-    ProcessControlBlock copy = new ProcessControlBlock(getPid(), getArrival(), getBurst(),
-        getPriority(), getType());
+    ProcessControlBlock copy =
+        new ProcessControlBlock(getPid(), getArrival(), getBurst(), getPriority(), getType());
     copy.setTierLabel(getTierLabel());
     return copy;
   }
@@ -87,15 +90,14 @@ public class ProcessControlBlock {
 
   // Role: Compute turnaround time from lifecycle ticks
   public int turnaroundTime() {
-    // Stage 1: Prepare state.
+    // Stage 1: Prepare state
     return getFinishTick() < 0 ? -1 : Math.max(0, getFinishTick() - getArrival());
   }
 
   // Role: Compute waiting time from lifecycle ticks
   public int waitingTime() {
     // Stage 1: Prepare state
-    return getFinishTick() < 0 ? -1
-        : Math.max(0, getFinishTick() - getArrival() - getBurst());
+    return getFinishTick() < 0 ? -1 : Math.max(0, getFinishTick() - getArrival() - getBurst());
   }
 
   // Role: Compute aged priority for this process
@@ -107,25 +109,21 @@ public class ProcessControlBlock {
 
   // Role: Select the tick used for aging math
   private int getTickForAging() {
-    // Stage 1: Read the stored value
     return agingTick;
   }
 
   // Role: Store the aging tick
   public void setAgingTick(int value) {
-    // Stage 1: Store the supplied value
     agingTick = value;
   }
 
   // Role: Return pid
   public String getPid() {
-    // Stage 1: Read the stored value
     return pid.get();
   }
 
   // Role: Store pid
   public void setPid(String value) {
-    // Stage 1: Store the supplied value
     pid.set(value);
   }
 
@@ -137,13 +135,11 @@ public class ProcessControlBlock {
 
   // Role: Return tier label
   public String getTierLabel() {
-    // Stage 1: Read the stored value
     return tierLabel.get();
   }
 
   // Role: Store tier label
   public void setTierLabel(String value) {
-    // Stage 1: Store the supplied value
     tierLabel.set(value);
   }
 
@@ -155,13 +151,11 @@ public class ProcessControlBlock {
 
   // Role: Return arrival
   public int getArrival() {
-    // Stage 1: Read the stored value
     return arrival.get();
   }
 
   // Role: Store arrival
   public void setArrival(int value) {
-    // Stage 1: Store the supplied value
     arrival.set(Math.max(0, value));
   }
 
@@ -173,13 +167,11 @@ public class ProcessControlBlock {
 
   // Role: Return burst
   public int getBurst() {
-    // Stage 1: Read the stored value
     return burst.get();
   }
 
-  // Role: Store burst.
+  // Role: Store burst
   public void setBurst(int value) {
-    // Stage 1: Store the supplied value
     burst.set(Math.max(1, value));
   }
 
@@ -191,13 +183,11 @@ public class ProcessControlBlock {
 
   // Role: Return priority
   public int getPriority() {
-    // Stage 1: Read the stored value
     return priority.get();
   }
 
   // Role: Store priority
   public void setPriority(int value) {
-    // Stage 1: Store the supplied value
     priority.set(Math.max(1, Math.min(10, value)));
   }
 
@@ -209,13 +199,11 @@ public class ProcessControlBlock {
 
   // Role: Return type
   public ProcessType getType() {
-    // Stage 1: Read the stored value
     return type.get();
   }
 
-  // Role: Store type.
+  // Role: Store type
   public void setType(ProcessType value) {
-    // Stage 1: Store the supplied value
     ProcessType selected = value == null ? ProcessType.CPU_BOUND : value;
     type.set(selected);
     colorKey.set(selected.colorKey());
@@ -229,19 +217,16 @@ public class ProcessControlBlock {
 
   // Role: Return color key
   public String getColorKey() {
-    // Stage 1: Read the stored value
     return colorKey.get();
   }
 
   // Role: Return remaining
   public int getRemaining() {
-    // Stage 1: Read the stored value
     return remaining.get();
   }
 
-  // Role: Store remaining.
+  // Role: Store remaining
   public void setRemaining(int value) {
-    // Stage 1: Store the supplied value
     remaining.set(Math.max(0, value));
   }
 
@@ -253,13 +238,11 @@ public class ProcessControlBlock {
 
   // Role: Return slice used
   public int getSliceUsed() {
-    // Stage 1: Read the stored value
     return sliceUsed.get();
   }
 
   // Role: Store slice used
   public void setSliceUsed(int value) {
-    // Stage 1: Store the supplied value
     sliceUsed.set(Math.max(0, value));
   }
 
@@ -271,13 +254,11 @@ public class ProcessControlBlock {
 
   // Role: Return first run tick
   public int getFirstRunTick() {
-    // Stage 1: Read the stored value
     return firstRunTick.get();
   }
 
   // Role: Store first run tick
   public void setFirstRunTick(int value) {
-    // Stage 1: Store the supplied value
     firstRunTick.set(value);
   }
 
@@ -289,13 +270,11 @@ public class ProcessControlBlock {
 
   // Role: Return finish tick
   public int getFinishTick() {
-    // Stage 1: Read the stored value
     return finishTick.get();
   }
 
   // Role: Store finish tick
   public void setFinishTick(int value) {
-    // Stage 1: Store the supplied value
     finishTick.set(value);
   }
 
@@ -307,13 +286,11 @@ public class ProcessControlBlock {
 
   // Role: Return tier2 entry tick
   public int getTier2EntryTick() {
-    // Stage 1: Read the stored value
     return tier2EntryTick.get();
   }
 
   // Role: Store tier2 entry tick
   public void setTier2EntryTick(int value) {
-    // Stage 1: Store the supplied value
     tier2EntryTick.set(value);
   }
 
@@ -325,13 +302,11 @@ public class ProcessControlBlock {
 
   // Role: Return demotion tick
   public int getDemotionTick() {
-    // Stage 1: Read the stored value
     return demotionTick.get();
   }
 
   // Role: Store demotion tick
   public void setDemotionTick(int value) {
-    // Stage 1: Store the supplied value
     demotionTick.set(value);
   }
 
@@ -341,15 +316,13 @@ public class ProcessControlBlock {
     return demotionTick;
   }
 
-  // Role: Return wait ticks.
+  // Role: Return wait ticks
   public int getWaitTicks() {
-    // Stage 1: Read the stored value
     return waitTicks.get();
   }
 
   // Role: Store wait ticks
   public void setWaitTicks(int value) {
-    // Stage 1: Store the supplied value
     waitTicks.set(Math.max(0, value));
   }
 
@@ -359,15 +332,13 @@ public class ProcessControlBlock {
     return waitTicks;
   }
 
-  // Role: Return state.
+  // Role: Return state
   public ProcessState getState() {
-    // Stage 1: Read the stored value
     return state.get();
   }
 
-  // Role: Store state.
+  // Role: Store state
   public void setState(ProcessState value) {
-    // Stage 1: Store the supplied value
     state.set(value);
   }
 
@@ -379,13 +350,11 @@ public class ProcessControlBlock {
 
   // Role: Return tier
   public ProcessTier getTier() {
-    // Stage 1: Read the stored value
     return tier.get();
   }
 
   // Role: Store tier
   public void setTier(ProcessTier value) {
-    // Stage 1: Store the supplied value
     tier.set(value);
   }
 
@@ -397,13 +366,11 @@ public class ProcessControlBlock {
 
   // Role: Return demotion reason
   public String getDemotionReason() {
-    // Stage 1: Read the stored value
     return demotionReason.get();
   }
 
-  // Role: Store demotion reason.
+  // Role: Store demotion reason
   public void setDemotionReason(String value) {
-    // Stage 1: Store the supplied value
     demotionReason.set(value);
   }
 

@@ -17,11 +17,11 @@ horizontally.
 
 `CockpitRenderer` defines:
 
-| Constant | Value | Use |
-| --- | --- | --- |
-| `TICK_WIDTH` | `64` | Pixels per simulation tick. Shared by ruler labels and segment starts. |
-| `BLOCK_GAP` | `16` | Gap between adjacent Gantt cells; also subtracted from cell width. |
-| `PLAYHEAD_HEIGHT` | `48` | Playhead height in pixels. |
+| Constant          | Value | Use                                                                    |
+| ----------------- | ----- | ---------------------------------------------------------------------- |
+| `TICK_WIDTH`      | `64`  | Pixels per simulation tick. Shared by ruler labels and segment starts. |
+| `BLOCK_GAP`       | `16`  | Gap between adjacent Gantt cells; also subtracted from cell width.     |
+| `PLAYHEAD_HEIGHT` | `48`  | Playhead height in pixels.                                             |
 
 ## Timeline data
 
@@ -126,7 +126,7 @@ cards. The playhead motion is handled separately by the tick animation.
 - Ruler tick width and Gantt tick width are both 64px.
 - Segment start coordinates derive from `start`, not from list position.
 - The timeline is horizontal only; no vertical rows or shrink-to-fit behavior.
-- Blocks use semantic color keys such as `PRIMARY`, `TERTIARY`, `SECONDARY`, `ERROR`, `SURFACE`, and `BACKGROUND`.
+- Blocks use semantic color keys such as `PRIMARY`, `TERTIARY`, `SECONDARY`, `ERROR`, `SURFACE`, and `BACKGROUND`. FUTURE blocks use `.gantt-block.gantt-background` so `{{background}}` and opacity 1 override the generic `.gantt-block` opacity.
 - No hardcoded palette hex or rgba literals appear in Java sources.
 
 ## Verification

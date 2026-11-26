@@ -16,10 +16,6 @@ import java.util.Map;
 
 // Role: Defines shared scheduler utilities and the result contract
 
-/**
- * Standalone scheduler contract. Implementations receive only a config and
- * process specs, then return a complete result
- */
 public abstract class Scheduler {
 
   protected static final String KIND_PROCESS = "PROCESS";
@@ -41,22 +37,31 @@ public abstract class Scheduler {
   public abstract SimulationResult simulate(List<ProcessControlBlock> specs);
 
   // Role: One tick slot on the compressed Gantt timeline
-  protected record TickSlot(int tick, String kind, String pid, String detail, String colorKey) {
-  }
+  protected record TickSlot(int tick, String kind, String pid, String detail, String colorKey) {}
 
   // Role: Build a process tick slot for the Gantt timeline
   protected static TickSlot processSlot(int tick, ProcessControlBlock process, int remaining) {
     // Stage 1: Prepare state
-    String detail = DETAIL_PREFIX + process.getArrival() + "τ - "
-        + process.getType().getLabel() + " - rem " + remaining + "τ";
+    String detail =
+        DETAIL_PREFIX
+            + process.getArrival()
+            + "τ - "
+            + process.getType().getLabel()
+            + " - rem "
+            + remaining
+            + "τ";
     return new TickSlot(tick, KIND_PROCESS, process.getPid(), detail, process.getColorKey());
   }
 
   // Role: Build a context-switch tick slot for the Gantt timeline
   protected static TickSlot contextSwitchSlot(int tick, String from, String to) {
     // Stage 1: Prepare state
-    return new TickSlot(tick, KIND_CONTEXT_SWITCH, KIND_CONTEXT_SWITCH,
-        "Switch " + from + " -> " + to, COLOR_ERROR);
+    return new TickSlot(
+        tick,
+        KIND_CONTEXT_SWITCH,
+        KIND_CONTEXT_SWITCH,
+        "Switch " + from + " -> " + to,
+        COLOR_ERROR);
   }
 
   // Role: Build an idle tick slot for the Gantt timeline
@@ -86,8 +91,8 @@ public abstract class Scheduler {
   }
 
   // Role: Compute snapshot effective priorities for Tier 2 processes
-  protected static Map<String, Integer> effectivePriorities(List<ProcessControlBlock> processes,
-      int agingDivisor, int tick) {
+  protected static Map<String, Integer> effectivePriorities(
+      List<ProcessControlBlock> processes, int agingDivisor, int tick) {
     // Stage 1: Prepare state
     Map<String, Integer> values = new HashMap<>();
     for (ProcessControlBlock process : processes) {
@@ -99,7 +104,8 @@ public abstract class Scheduler {
           values.put(process.getPid(), process.getPriority());
           continue;
         }
-        int wait = process.getTier2EntryTick() < 0 ? 0 : Math.max(0, tick - process.getTier2EntryTick());
+        int wait =
+            process.getTier2EntryTick() < 0 ? 0 : Math.max(0, tick - process.getTier2EntryTick());
         values.put(process.getPid(), process.getPriority() - wait / Math.max(1, agingDivisor));
       }
     }
@@ -107,9 +113,16 @@ public abstract class Scheduler {
   }
 
   // Role: Capture all view-facing state for one tick
-  protected static TickSnapshot snapshot(int tick, String kind, String runningPid,
-      List<ProcessControlBlock> runtime, Map<String, Integer> effective,
-      Map<String, Integer> tier2Waits, String demoted, String reason, String decision) {
+  protected static TickSnapshot snapshot(
+      int tick,
+      String kind,
+      String runningPid,
+      List<ProcessControlBlock> runtime,
+      Map<String, Integer> effective,
+      Map<String, Integer> tier2Waits,
+      String demoted,
+      String reason,
+      String decision) {
     // Stage 1: Prepare state
     List<String> tier1 = new ArrayList<>();
     List<String> tier2 = new ArrayList<>();
@@ -123,18 +136,31 @@ public abstract class Scheduler {
         tier2.add(process.getPid());
       }
     }
-    return new TickSnapshot(tick, kind, runningPid, List.copyOf(tier1), List.copyOf(tier2),
-        demoted, reason, decision, Map.copyOf(effective), Map.copyOf(tier2Waits),
+    return new TickSnapshot(
+        tick,
+        kind,
+        runningPid,
+        List.copyOf(tier1),
+        List.copyOf(tier2),
+        demoted,
+        reason,
+        decision,
+        Map.copyOf(effective),
+        Map.copyOf(tier2Waits),
         Map.copyOf(states));
   }
 
   // Role: Compute metrics and package the simulation result
-  protected SimulationResult finish(List<ProcessControlBlock> runtime, List<TickSlot> slots,
-      List<TickSnapshot> snapshots, int contextSwitches) {
+  protected SimulationResult finish(
+      List<ProcessControlBlock> runtime,
+      List<TickSlot> slots,
+      List<TickSnapshot> snapshots,
+      int contextSwitches) {
     // Stage 1: Compress tick slots
     List<TimelineSegment> timeline = compress(slots);
     List<DemotionMatrixRow> matrix = snapshots.stream().map(DemotionMatrixRow::from).toList();
-    int csTicks = (int) slots.stream().filter(slot -> KIND_CONTEXT_SWITCH.equals(slot.kind())).count();
+    int csTicks =
+        (int) slots.stream().filter(slot -> KIND_CONTEXT_SWITCH.equals(slot.kind())).count();
 
     // Stage 2: Aggregate process metrics
     double waiting = 0;
@@ -150,8 +176,17 @@ public abstract class Scheduler {
       }
     }
     int divisor = Math.max(1, completed);
-    return new SimulationResult(timeline, snapshots, matrix, runtime, slots.size(), contextSwitches,
-        csTicks, waiting / divisor, turnaround / divisor, response / divisor);
+    return new SimulationResult(
+        timeline,
+        snapshots,
+        matrix,
+        runtime,
+        slots.size(),
+        contextSwitches,
+        csTicks,
+        waiting / divisor,
+        turnaround / divisor,
+        response / divisor);
   }
 
   // Role: Merge consecutive tick slots into timeline segments
@@ -162,13 +197,20 @@ public abstract class Scheduler {
     while (index < slots.size()) {
       TickSlot first = slots.get(index);
       int end = index + 1;
-      while (end < slots.size() && slots.get(end).kind().equals(first.kind())
+      while (end < slots.size()
+          && slots.get(end).kind().equals(first.kind())
           && slots.get(end).pid().equals(first.pid())
           && slots.get(end).detail().equals(first.detail())) {
         end++;
       }
-      result.add(new TimelineSegment(first.tick(), end - first.tick(), first.kind(), first.pid(),
-          first.detail(), first.colorKey()));
+      result.add(
+          new TimelineSegment(
+              first.tick(),
+              end - first.tick(),
+              first.kind(),
+              first.pid(),
+              first.detail(),
+              first.colorKey()));
       index = end;
     }
     return result;

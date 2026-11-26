@@ -3,15 +3,18 @@
 > JavaFX stylesheet template whose `{{token}}` placeholders are substituted with palette values at runtime.
 
 ## Location
+
 `src/main/resources/com/duckos/css/theme-template.css`
 
 ## Dependencies
+
 - `src/main/resources/com/duckos/css/themes.json` — supplies the `dark` and `light` token values substituted into placeholders.
 - `com.duckos.theme.ThemeManager` — loads the template, applies substitutions, and installs the resulting stylesheet.
 - `com.duckos.theme.palette.PaletteAssembler`, `PaletteSources`, `SystemPalette` — assemble the token map, including any system-derived palette values.
 - All FXML views — reference the `styleClass` names defined here.
 
 ## Structure
+
 The file is a flat sequence of JavaFX CSS rule sets, grouped by concern:
 
 - Global/root and typography: `.app-root`, brand tokens, `.muted`, `.accent`, `.tertiary`, `.secondary`, `.error`, `.strong`, `.label-caps`, `.mono-small`, `.body-small`, `.headline`, `.headline-xl`, `.code-large`, `.chip-text`, `.avatar`.
@@ -23,6 +26,7 @@ The file is a flat sequence of JavaFX CSS rule sets, grouped by concern:
 - Text utilities: `.text-primary`, `.text-tertiary`, `.text-secondary`, `.text-error`, `.text-outline`.
 
 ## Contents and behavior
+
 The header comment states that color values come from `themes.json` or the active system palette. Every color is written as a `{{palette-key}}` placeholder, for example `-fx-background-color: {{background}};`, `-fx-text-fill: {{on-surface}};`, and `dropshadow(gaussian, {{shadow-soft}}, 4, 0, 0, 1)`. There are no hardcoded color literals such as hex or `rgba(...)` values in the stylesheet; only font families, numeric sizes, radii, and opacities are literal. Font stacks use `Geist`, `Inter`, `Segoe UI`, `JetBrains Mono`, `Consolas`, `Space Grotesk`, `Segoe UI Symbol`, and `Noto Sans Symbols 2`.
 
 Current Gantt rules are explicit:
@@ -30,16 +34,18 @@ Current Gantt rules are explicit:
 - `.time-ruler .label` has `-fx-pref-width: 64px`, centered alignment, and variant-colored text; `.time-ruler .accent` emphasizes the current tick.
 - Block spacing of 16px is handled in the renderer, not here: `.gantt-blocks` has `-fx-padding: 0`, and the FXML `ganttBlocks` `HBox` has `spacing="0"`.
 - `.gantt-label` has `-fx-padding: 0 12px`, monospace typography, weight 700, and `{{on-surface}}` text.
-- Block fills use palette placeholders `{{gantt-primary}}`, `{{gantt-tertiary}}`, `{{gantt-secondary}}`, `{{gantt-error}}`, `{{gantt-surface}}`, and `{{background}}`; `.gantt-block` adds radius 2 and opacity 0.85, with `.gantt-background` overriding opacity to 1.
+- Block fills use palette placeholders `{{gantt-primary}}`, `{{gantt-tertiary}}`, `{{gantt-secondary}}`, `{{gantt-error}}`, `{{gantt-surface}}`, and `{{background}}`; `.gantt-block` adds radius 2 and opacity 0.85. The two-class rule `.gantt-block.gantt-background` gives FUTURE blocks the `{{background}}` fill and full opacity, so the generic block opacity cannot override them.
 - `.gantt-container` uses `{{surface-lowest}}` with zero padding, and `.playhead` uses `{{primary}}` with a `{{primary-soft}}` glow.
 
 Selection and state families use soft/border tokens such as `{{primary-soft}}`, `{{primary-border}}`, `{{tertiary-soft}}`, `{{error-soft}}`, `{{error-border}}`, `{{ring-empty}}`, and `{{transparent}}`, so the same template works for both dark and light palettes. Status chips combine those with `{{primary}}`, `{{error}}`, and `{{tertiary}}`. Table header and row states rely on `{{surface-high}}`, `{{surface}}`, `{{surface-low}}`, `{{outline-variant}}`, and `{{primary-soft}}`.
 
 ## Inputs and outputs
+
 - Inputs: the raw template text plus a resolved palette map from `themes.json` or the system palette.
 - Outputs: a concrete JavaFX stylesheet with all placeholders replaced, applied to the scene graph; a consistent visual language across shell, cockpit, config, and queue views.
 
 ## Integration points
+
 - `src/main/resources/com/duckos/css/themes.json` — defines the values for every `{{token}}`.
 - `src/main/java/com/duckos/theme/ThemeManager.java` — performs substitution and switches themes.
 - `src/main/java/com/duckos/theme/palette/PaletteAssembler.java` — builds the full token map used for substitution.
@@ -49,6 +55,7 @@ Selection and state families use soft/border tokens such as `{{primary-soft}}`, 
 - `src/main/resources/com/duckos/views/config/TestCaseConfig.fxml` — relies on preset and parameter-card rules.
 
 ## Invariants and edge cases
+
 - Every `{{placeholder}}` must have a matching palette key; an unresolved placeholder yields an invalid CSS value.
 - No color literal may be added directly, or that color will not respond to theme changes.
 - The 16px Gantt gap is a renderer concern; changing CSS padding here does not control block spacing.
@@ -56,10 +63,12 @@ Selection and state families use soft/border tokens such as `{{primary-soft}}`, 
 - Pseudo-class and hover rules must keep using placeholders so dark and light themes remain visually valid.
 
 ## Related files
+
 - `src/main/resources/com/duckos/css/themes.json` — palette definitions consumed by this template.
 - `src/main/resources/com/duckos/views/MainLayout.fxml` — root `app-root`/`shell-top`/`sidebar` consumers.
 - `src/main/resources/com/duckos/views/cockpit/SimulationCockpit.fxml` — primary Gantt and telemetry consumer.
 
 ## Verification
+
 - `ThemeCheck`
 - Maven build

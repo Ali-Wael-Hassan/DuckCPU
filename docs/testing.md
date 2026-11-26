@@ -29,20 +29,23 @@ page.
 
 ## Structural harnesses
 
-During development, five external Java harnesses were used to prove behavior
+During development, eight external Java harnesses were used to prove behavior
 that FXML and JavaFX layout make awkward to unit test. These harnesses are not
 checked into the repository; they are stage-local tools. If recreated, compile
 them against the compiled application classes, the Jackson classpath, and the full OpenJFX
 21.0.10 module path. FXML loading also requires JavaFX internal packages to be
 exported to the unnamed module.
 
-| Harness | What it checks | Expected output |
-| --- | --- | --- |
-| `CommandStateCheck` | Initial state after construction; no tick history recorded during initialization. | `COMMAND_STATE_OK tick=0` |
-| `StateCheck` | State observers, scheduler tick counts, and ACS demotion count. | `STATE_OK observerChanges=3 acsTicks=18 sjfTicks=18 acsDemotions=2` |
-| `ThemeCheck` | System palette resolution and generated label/colors. | `THEME_OK system=dark paletteLabel=◐  Theme: System Colors (Noctalia · Dark) palettePrimary=#c3c7cc paletteBackground=#131314` |
-| `FxmlCheck` | FXML loading, tick/block counts, 64px ruler alignment, legend count, play glyph, and telemetry Type column. | `FXML_OK theme=dark label=◐  Theme: System Colors (Noctalia · Dark)` |
-| `GanttCheck` | Dynamic segment starts, 64px tick width, 16px gap, horizontal expansion, PID-only labels. | `GANTT_DYNAMIC_OK secondGapPx=192.0` |
+| Harness             | What it checks                                                                                              | Expected output                                                                                                                |
+| ------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `CommandStateCheck` | Initial state after construction; no tick history recorded during initialization.                           | `COMMAND_STATE_OK tick=0`                                                                                                      |
+| `StateCheck`        | State observers, scheduler tick counts, and ACS demotion count.                                             | `STATE_OK observerChanges=3 acsTicks=18 sjfTicks=18 acsDemotions=2`                                                            |
+| `ThemeCheck`        | System palette resolution and generated label/colors.                                                       | `THEME_OK system=dark paletteLabel=◐  Theme: System Colors (Noctalia · Dark) palettePrimary=#c3c7cc paletteBackground=#131314` |
+| `FxmlCheck`         | FXML loading, tick/block counts, 64px ruler alignment, legend count, play glyph, and telemetry Type column. | `FXML_OK theme=dark label=◐  Theme: System Colors (Noctalia · Dark)`                                                           |
+| `GanttCheck`        | Dynamic segment starts, 64px tick width, 16px gap, horizontal expansion, PID-only labels.                   | `GANTT_DYNAMIC_OK secondGapPx=192.0`                                                                                           |
+| `SpeedRateProbe`    | Ticker rate binding for speeds `1`, `8`, `null`, and a negative value.                                      | `RESULT: GREEN`                                                                                                                |
+| `ThemeApplyProbe`   | FX-thread time spent in `ThemeManager.apply()` with a slow `gsettings` stub.                                | `RESULT: GREEN`                                                                                                                |
+| `ThemeRefreshProbe` | Background refresh publishes a changed system theme.                                                        | `RESULT: GREEN`                                                                                                                |
 
 A typical harness compile command uses:
 
