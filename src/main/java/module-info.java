@@ -9,7 +9,8 @@ module com.duckos {
   opens com.duckos.controllers.queues to javafx.fxml;
 
   exports com.duckos;
-  exports com.duckos.model;
+  exports com.duckos.data;
+  exports com.duckos.enums;
   exports com.duckos.model.scheduler;
   exports com.duckos.model.state;
   exports com.duckos.theme;

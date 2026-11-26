@@ -4,17 +4,23 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
+// Role: Derives runtime palette entries from system colors.
+
 /**
  * Converts source roles into the complete semantic palette used by the CSS
  * template.
  */
 final class PaletteAssembler {
 
+  // Role: Initialize PaletteAssembler.
   private PaletteAssembler() {
+    // Stage 1: Prepare state.
   }
 
+  // Role: Assemble a palette from system roles and built-ins.
   static SystemPalette.Snapshot assemble(String source, String theme, Map<String, String> roles,
       Map<String, Map<String, String>> builtIns) {
+    // Stage 1: Prepare state.
     Map<String, String> base = builtIns.get(theme);
     if (base == null) {
       base = builtIns.get("dark");
@@ -101,7 +107,9 @@ final class PaletteAssembler {
     return new SystemPalette.Snapshot(source, theme, resolved);
   }
 
+  // Role: Pick the first matching palette role.
   static String role(Map<String, String> roles, String... names) {
+    // Stage 1: Prepare state.
     for (String name : names) {
       String value = roles.get(name);
       if (value != null && !value.isBlank()) {
@@ -111,7 +119,9 @@ final class PaletteAssembler {
     return null;
   }
 
+  // Role: Return the first non-empty value.
   static String first(String... values) {
+    // Stage 1: Prepare state.
     for (String value : values) {
       if (value != null && !value.isBlank()) {
         return value.trim();
@@ -120,17 +130,23 @@ final class PaletteAssembler {
     return null;
   }
 
+  // Role: Resolve a palette resource key.
   static String resource(Map<String, String> resources, String key) {
+    // Stage 1: Prepare state.
     return first(resources.get(key));
   }
 
+  // Role: Store a palette entry when a value exists.
   private static void put(Map<String, String> palette, String key, String value) {
+    // Stage 1: Prepare state.
     if (value != null) {
       palette.put(key, value);
     }
   }
 
+  // Role: Parse a color into RGB components.
   private static int[] parseRgb(String value) {
+    // Stage 1: Prepare state.
     if (value == null) {
       return null;
     }
@@ -154,13 +170,17 @@ final class PaletteAssembler {
     }
   }
 
+  // Role: Blend a color with alpha for CSS output.
   private static String rgba(String color, double alpha) {
+    // Stage 1: Prepare state.
     int[] rgb = parseRgb(color);
     return rgb == null ? null
         : String.format(Locale.ROOT, "rgba(%d,%d,%d,%.2f)", rgb[0], rgb[1], rgb[2], alpha);
   }
 
+  // Role: Mix two colors by weight.
   private static String mix(String from, String to, double weight) {
+    // Stage 1: Prepare state.
     int[] start = parseRgb(from);
     int[] end = parseRgb(to);
     if (start == null || end == null) {
@@ -173,7 +193,9 @@ final class PaletteAssembler {
     return String.format(Locale.ROOT, "#%02x%02x%02x", mixed[0], mixed[1], mixed[2]);
   }
 
+  // Role: Compute perceived color brightness.
   static double luminance(String color) {
+    // Stage 1: Prepare state.
     int[] rgb = parseRgb(color);
     if (rgb == null) {
       return 0;

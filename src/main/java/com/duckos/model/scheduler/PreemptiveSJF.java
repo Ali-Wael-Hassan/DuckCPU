@@ -1,32 +1,29 @@
 package com.duckos.model.scheduler;
 
-import com.duckos.model.ProcessControlBlock;
-import com.duckos.model.ProcessState;
-import com.duckos.model.SimulationConfig;
-import com.duckos.model.SimulationResult;
-import com.duckos.model.TickSnapshot;
+import com.duckos.data.ProcessControlBlock;
+import com.duckos.enums.ProcessState;
+import com.duckos.data.SimulationConfig;
+import com.duckos.data.SimulationResult;
+import com.duckos.data.TickSnapshot;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Preemptive Shortest-Job First (shortest remaining time first).
- *
- * At every tick the process with the smallest remaining service time runs. A
- * newly arrived process
- * with a shorter remaining time preempts the current one. Every dispatch change
- * pays the configured
- * context-switch penalty before the next process executes.
- */
+// Role: Runs shortest-remaining-time-first scheduling with preemption
+
 public final class PreemptiveSJF extends Scheduler {
 
+  // Role: Initialize PreemptiveSJF
   public PreemptiveSJF(SimulationConfig config) {
+    // Stage 1: Prepare state
     super(config);
   }
 
+  // Role: Run the scheduler and assemble the complete result
   @Override
   public SimulationResult simulate(List<ProcessControlBlock> specs) {
+    // Stage 1: Prepare runtime state and collections
     List<ProcessControlBlock> runtime = runtimeCopies(specs);
     List<TickSlot> slots = new ArrayList<>();
     List<TickSnapshot> snapshots = new ArrayList<>();
@@ -40,6 +37,7 @@ public final class PreemptiveSJF extends Scheduler {
     String switchFrom = "";
     int switchTicksLeft = 0;
 
+    // Stage 2: Process each simulation tick
     while (pending > 0 && tick < limit) {
       for (ProcessControlBlock process : runtime) {
         if (process.getState() == ProcessState.NEW && process.getArrival() <= tick) {
@@ -54,8 +52,8 @@ public final class PreemptiveSJF extends Scheduler {
         if (switchTicksLeft > 0) {
           slots.add(contextSwitchSlot(tick, switchFrom, switchTarget.getPid()));
           snapshots.add(snapshot(tick, KIND_CONTEXT_SWITCH, KIND_CONTEXT_SWITCH, runtime,
-              Map.of(), Map.of(), "—", "—",
-              "Context switch " + switchFrom + " → " + switchTarget.getPid()));
+              Map.of(), Map.of(), "-", "-",
+              "Context switch " + switchFrom + " -> " + switchTarget.getPid()));
           switchTicksLeft--;
           tick++;
         }
@@ -122,10 +120,13 @@ public final class PreemptiveSJF extends Scheduler {
       }
     }
 
+    // Stage 2: Process each simulation tick
     return finish(runtime, slots, snapshots, contextSwitches);
   }
 
+  // Role: Break SJF ties by arrival then remaining burst then PID
   private static boolean precedes(ProcessControlBlock candidate, ProcessControlBlock incumbent) {
+    // Stage 1: Prepare state
     int candidateRemaining = candidate.getRemaining();
     int incumbentRemaining = incumbent.getRemaining();
     if (candidateRemaining != incumbentRemaining) {

@@ -1,5 +1,7 @@
 package com.duckos.theme;
 
+import com.duckos.enums.ThemeMode;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -22,6 +24,8 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 import javafx.scene.Scene;
 import javafx.scene.paint.Color;
+
+// Role: Loads palettes and applies the active theme to the scene.
 
 /**
  * Singleton theme service. Built-in palettes live in {@code themes.json};
@@ -49,7 +53,9 @@ public final class ThemeManager {
   private Path stylesheet;
   private boolean watcherStarted;
 
+  // Role: Initialize ThemeManager.
   private ThemeManager() {
+    // Stage 1: Prepare state.
     palettes = loadPalettes();
     template = loadTemplate();
     mode.addListener((obs, oldValue, newValue) -> apply());
@@ -57,55 +63,77 @@ public final class ThemeManager {
     updateLabel();
   }
 
+  // Role: Return the singleton instance.
   public static ThemeManager getInstance() {
+    // Stage 1: Read the stored value.
     return INSTANCE;
   }
 
+  // Role: Attach the scene and start theme watching.
   /**
    * Attach the main scene; subsequent theme changes are applied to that scene.
    */
   public void attachScene(Scene scene) {
+    // Stage 1: Prepare state.
     this.scene = scene;
     apply();
     startSystemWatcher();
   }
 
+  // Role: Return mode.
   public ThemeMode getMode() {
+    // Stage 1: Read the stored value.
     return mode.get();
   }
 
+  // Role: Store mode.
   public void setMode(ThemeMode value) {
+    // Stage 1: Store the supplied value.
     mode.set(value == null ? ThemeMode.SYSTEM : value);
   }
 
+  // Role: Expose mode as an observable property.
   public ObjectProperty<ThemeMode> modeProperty() {
+    // Stage 1: Expose the observable property.
     return mode;
   }
 
+  // Role: Expose resolved theme as an observable property.
   public ObjectProperty<String> resolvedThemeProperty() {
+    // Stage 1: Expose the observable property.
     return resolvedTheme;
   }
 
+  // Role: Return resolved theme.
   public String getResolvedTheme() {
+    // Stage 1: Read the stored value.
     return resolvedTheme.get();
   }
 
+  // Role: Expose label as an observable property.
   public StringProperty labelProperty() {
+    // Stage 1: Expose the observable property.
     return label;
   }
 
+  // Role: Return label.
   public String getLabel() {
+    // Stage 1: Read the stored value.
     return label.get();
   }
 
+  // Role: Cycle to the next theme mode.
   /** Cycle System → System Colors → Light → Dark → System. */
   public void cycle() {
+    // Stage 1: Prepare state.
     ThemeMode[] modes = ThemeMode.values();
     setMode(modes[(getMode().ordinal() + 1) % modes.length]);
   }
 
+  // Role: Resolve a theme color key.
   /** Resolve a semantic color key from the active palette. */
   public String color(String key) {
+    // Stage 1: Prepare state.
     String normalized = key == null ? "outline"
         : key.trim().toLowerCase(Locale.ROOT).replace('_', '-');
     Map<String, String> palette = activePalette();
@@ -119,12 +147,16 @@ public final class ThemeManager {
     return value;
   }
 
+  // Role: Resolve a theme color as a JavaFX paint.
   /** JavaFX color view of a palette value. */
   public Color paint(String key) {
+    // Stage 1: Prepare state.
     return Color.web(color(key));
   }
 
+  // Role: Apply the active theme to the scene.
   private void apply() {
+    // Stage 1: Resolve the active palette.
     String detected;
     if (getMode() == ThemeMode.SYSTEM_PALETTE) {
       systemPalette = SystemPalette.load(detectSystemTheme(), palettes);
@@ -152,7 +184,9 @@ public final class ThemeManager {
     }
   }
 
+  // Role: Build stylesheet text from the active palette.
   private String generatedCss() {
+    // Stage 1: Read the template.
     Map<String, String> palette = activePalette();
     Matcher matcher = PLACEHOLDER.matcher(template);
     StringBuffer buffer = new StringBuffer();
@@ -165,7 +199,9 @@ public final class ThemeManager {
     return buffer.toString();
   }
 
+  // Role: Return the palette for the active theme.
   private Map<String, String> activePalette() {
+    // Stage 1: Prepare state.
     Map<String, String> palette = getMode() == ThemeMode.SYSTEM_PALETTE && systemPalette != null
         ? systemPalette.palette()
         : palettes.get(resolvedTheme.get());
@@ -178,7 +214,9 @@ public final class ThemeManager {
     return palette;
   }
 
+  // Role: Refresh the theme label text.
   private void updateLabel() {
+    // Stage 1: Read current state.
     String source = switch (getMode()) {
       case SYSTEM -> "System";
       case SYSTEM_PALETTE -> "System Colors";
@@ -194,13 +232,17 @@ public final class ThemeManager {
     label.set("◐  Theme: " + source + suffix);
   }
 
+  // Role: Capitalize the first character of a label.
   private static String capitalize(String value) {
+    // Stage 1: Prepare state.
     return value == null || value.isEmpty()
         ? value
         : Character.toUpperCase(value.charAt(0)) + value.substring(1);
   }
 
+  // Role: Load palette definitions from JSON.
   private Map<String, Map<String, String>> loadPalettes() {
+    // Stage 1: Open the palette file.
     try (InputStream input = ThemeManager.class.getResourceAsStream(PALETTE_RESOURCE)) {
       if (input == null) {
         throw new IllegalStateException("Missing theme resource: " + PALETTE_RESOURCE);
@@ -213,7 +255,9 @@ public final class ThemeManager {
     }
   }
 
+  // Role: Load the stylesheet template.
   private String loadTemplate() {
+    // Stage 1: Prepare state.
     try (InputStream input = ThemeManager.class.getResourceAsStream(TEMPLATE_RESOURCE)) {
       if (input == null) {
         throw new IllegalStateException("Missing theme resource: " + TEMPLATE_RESOURCE);
@@ -224,17 +268,20 @@ public final class ThemeManager {
     }
   }
 
+  // Role: Detect the desktop color scheme.
   /**
    * JavaFX 21 has no public color-scheme preference API, so system mode is
    * inferred from OS env
    * variables, desktop settings, and common configuration files.
    */
   private String detectSystemTheme() {
+    // Stage 1: Inspect environment hints.
     String explicit = env("DUCKOS_THEME");
     if (isThemeName(explicit)) {
       return explicit.toLowerCase(Locale.ROOT).contains("dark") ? "dark" : "light";
     }
 
+    // Stage 2: Inspect desktop settings.
     String gtkTheme = env("GTK_THEME");
     if (gtkTheme != null && gtkTheme.toLowerCase(Locale.ROOT).contains("dark")) {
       return "dark";
@@ -243,6 +290,7 @@ public final class ThemeManager {
       return "light";
     }
 
+    // Stage 2: Inspect desktop settings.
     String appearance = System.getProperty("apple.awt.Application.Appearance", "");
     if (appearance.toLowerCase(Locale.ROOT).contains("dark")) {
       return "dark";
@@ -277,7 +325,9 @@ public final class ThemeManager {
     return "dark";
   }
 
+  // Role: Watch for desktop theme changes.
   private void startSystemWatcher() {
+    // Stage 1: Read the current mode.
     if (watcherStarted) {
       return;
     }
@@ -308,7 +358,9 @@ public final class ThemeManager {
     watcher.start();
   }
 
+  // Role: Check whether text names a theme.
   private static boolean isThemeName(String value) {
+    // Stage 1: Read the stored value.
     if (value == null) {
       return false;
     }
@@ -316,20 +368,28 @@ public final class ThemeManager {
     return normalized.contains("dark") || normalized.contains("light");
   }
 
+  // Role: Check whether text requests a dark theme.
   private static boolean mentionsDark(String value) {
+    // Stage 1: Prepare state.
     return value != null && value.toLowerCase(Locale.ROOT).contains("dark");
   }
 
+  // Role: Check whether text requests a light theme.
   private static boolean mentionsLight(String value) {
+    // Stage 1: Prepare state.
     return value != null && value.toLowerCase(Locale.ROOT).contains("light");
   }
 
+  // Role: Read an environment variable.
   private static String env(String name) {
+    // Stage 1: Prepare state.
     String value = System.getenv(name);
     return value == null || value.isBlank() ? null : value.trim();
   }
 
+  // Role: Run a short external command and read its output.
   private static String command(String... parts) {
+    // Stage 1: Prepare state.
     try {
       Process process = new ProcessBuilder(parts).redirectErrorStream(true).start();
       if (!process.waitFor(1, TimeUnit.SECONDS)) {
@@ -345,7 +405,9 @@ public final class ThemeManager {
     }
   }
 
+  // Role: Read a small text file safely.
   private static String readSmallFile(Path path) {
+    // Stage 1: Prepare state.
     try {
       return Files.isRegularFile(path) ? Files.readString(path) : null;
     } catch (IOException exception) {
@@ -353,7 +415,9 @@ public final class ThemeManager {
     }
   }
 
+  // Role: Check whether a file contains a token.
   private static boolean fileContains(Path path, String needle) {
+    // Stage 1: Prepare state.
     String content = readSmallFile(path);
     return content != null && content.toLowerCase(Locale.ROOT).contains(needle.toLowerCase(Locale.ROOT));
   }

@@ -1,12 +1,12 @@
 package com.duckos.controllers.cockpit;
 
 import com.duckos.controllers.SimulationViewController;
-import com.duckos.model.Algorithm;
-import com.duckos.model.Preset;
-import com.duckos.model.QueueEntry;
-import com.duckos.model.SimulationChange;
-import com.duckos.model.TelemetryRow;
-import com.duckos.model.TimelineSegment;
+import com.duckos.enums.Algorithm;
+import com.duckos.enums.Preset;
+import com.duckos.data.QueueEntry;
+import com.duckos.enums.SimulationChange;
+import com.duckos.data.TelemetryRow;
+import com.duckos.data.TimelineSegment;
 import com.duckos.model.state.SimulationState;
 
 import java.util.function.Consumer;
@@ -27,6 +27,8 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
+// Role: Controls cockpit inputs, telemetry, and playback interactions
+
 public class SimulationCockpitController implements SimulationViewController {
 
   private static final String ICON_PAUSE = "⏸";
@@ -37,8 +39,7 @@ public class SimulationCockpitController implements SimulationViewController {
   private static final int SPEED_MAX = 8;
   private static final int SPEED_DEFAULT = 1;
   private static final int SPEED_STEP = 1;
-  private static final String CSV_HEADER =
-      "pid,type,arrival,burst,finish,wait,turnaround,response\n";
+  private static final String CSV_HEADER = "pid,type,arrival,burst,finish,wait,turnaround,response\n";
   private static final String STYLE_TRANSPORT_ACTIVE = "transport-active";
   private static final String STYLE_TRANSPORT_IDLE = "transport-idle";
   private static final String STYLE_TRANSPORT_REDO = "transport-redo";
@@ -148,37 +149,51 @@ public class SimulationCockpitController implements SimulationViewController {
   @FXML
   private Button viewInternalsBtn;
 
+  // Role: Initialize SimulationCockpitController
   public SimulationCockpitController() {
+    // Stage 1: Prepare state
     this(SimulationState.getInstance());
   }
 
+  // Role: Initialize SimulationCockpitController
   public SimulationCockpitController(final SimulationState state) {
+    // Stage 1: Prepare state
     this.state = state;
   }
 
+  // Role: Detach listeners and release view resources
   @Override
   public void dispose() {
+    // Stage 1: Detach change listeners
     state.removeChangeListener(changeListener);
     if (playback != null) {
       playback.dispose();
     }
   }
 
+  // Role: Store on show config
   public void setOnShowConfig(final Runnable callback) {
+    // Stage 1: Store the supplied value
     onShowConfig = callback;
   }
 
+  // Role: Store on show queues
   public void setOnShowQueues(final Runnable callback) {
+    // Stage 1: Store the supplied value
     onShowQueues = callback;
   }
 
+  // Role: Open the parameter editor
   @FXML
   private void editParameters() {
+    // Stage 1: Prepare state.
     onShowConfig.run();
   }
 
+  // Role: Write telemetry rows to a CSV file
   @FXML
   private void exportTelemetry() {
+    // Stage 1: Open the output file.
     StringBuilder csv = new StringBuilder(CSV_HEADER);
     state.getTelemetryRows().forEach(row -> csv.append(row.getPid()).append(',')
         .append(row.getType()).append(',').append(row.getArrival()).append(',')
@@ -191,10 +206,13 @@ public class SimulationCockpitController implements SimulationViewController {
     exportBtn.setText("Copied");
   }
 
+  // Role: Wire controls, bind listeners, and apply initial state
   @FXML
   private void initialize() {
+    // Stage 1: Wire controls and listeners
     state.addChangeListener(changeListener);
 
+    // Stage 2: Apply initial model state
     clockDisplay.textProperty().bind(state.clockTextProperty());
     clockTotal.textProperty().bind(state.maxTickTextProperty());
     throughputLabel.textProperty().bind(state.throughputTextProperty());
@@ -219,6 +237,7 @@ public class SimulationCockpitController implements SimulationViewController {
     selectedQLabel.textProperty().bind(state.selectedQTextProperty());
     telemetryTable.setItems(state.getTelemetryRows());
 
+    // Stage 2: Apply initial model state
     renderer = new CockpitRenderer(state);
     speedInput.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(
         SPEED_MIN, SPEED_MAX, SPEED_DEFAULT, SPEED_STEP));
@@ -271,61 +290,83 @@ public class SimulationCockpitController implements SimulationViewController {
     renderer.updatePlayhead(playhead, ganttContainer);
   }
 
+  // Role: Toggle play and pause state.
   @FXML
   private void playPause() {
+    // Stage 1: Prepare state.
     state.setRunning(!state.isRunning());
     updateTransportButtons();
   }
 
+  // Role: Move one tick forward.
   @FXML
   private void redoStep() {
+    // Stage 1: Prepare state.
     state.stepForward();
   }
 
+  // Role: Reset state to defaults.
   @FXML
   private void resetSimulation() {
+    // Stage 1: Prepare state.
     state.resetTick();
     updateTransportButtons();
   }
 
+  // Role: Select the active-workload preset.
   @FXML
   private void selectActive() {
+    // Stage 1: Prepare state.
     state.applyPreset(Preset.ACTIVE);
     updateWorkloadButtons();
   }
 
+  // Role: Select the baseline preset.
   @FXML
   private void selectBaseline() {
+    // Stage 1: Prepare state.
     state.applyPreset(Preset.BASELINE);
     updateWorkloadButtons();
   }
 
+  // Role: Select the custom preset.
   @FXML
   private void selectCustom() {
+    // Stage 1: Prepare state.
     onShowConfig.run();
   }
 
+  // Role: Select the ACS algorithm.
   @FXML
   private void toggleAcs() {
+    // Stage 1: Prepare state.
     state.setAlgorithm(Algorithm.ACS);
   }
 
+  // Role: Select the SJF algorithm.
   @FXML
   private void toggleSrtf() {
+    // Stage 1: Prepare state.
     state.setAlgorithm(Algorithm.SJF);
   }
 
+  // Role: Move one tick backward.
   @FXML
   private void undoStep() {
+    // Stage 1: Prepare state.
     state.undo();
   }
 
+  // Role: Open the queue-architecture view.
   @FXML
   private void viewInternals() {
+    // Stage 1: Prepare state.
     onShowQueues.run();
   }
 
+  // Role: Refresh the view after a model change.
   private void onSimulationChanged(final SimulationChange change) {
+    // Stage 1: Ignore unrelated changes.
     switch (change) {
       case CONFIG -> {
         playback.stopTickAnimations();
@@ -352,12 +393,16 @@ public class SimulationCockpitController implements SimulationViewController {
     }
   }
 
+  // Role: Apply selected styling to a button.
   private void setSelected(final Button button, final boolean selected) {
+    // Stage 1: Store the supplied value.
     button.getStyleClass().removeAll(STYLE_WORKLOAD_SELECTED, STYLE_WORKLOAD_IDLE);
     button.getStyleClass().add(selected ? STYLE_WORKLOAD_SELECTED : STYLE_WORKLOAD_IDLE);
   }
 
+  // Role: Sync algorithm button state with the model.
   private void updateAlgorithmButtons() {
+    // Stage 1: Read current state.
     boolean acs = state.getAlgorithm() == Algorithm.ACS;
     algorithmAcsBtn.getStyleClass().removeAll(STYLE_SEGMENT_SELECTED, STYLE_SEGMENT_IDLE);
     algorithmSrtfBtn.getStyleClass().removeAll(STYLE_SEGMENT_SELECTED, STYLE_SEGMENT_IDLE);
@@ -365,7 +410,9 @@ public class SimulationCockpitController implements SimulationViewController {
     algorithmSrtfBtn.getStyleClass().add(acs ? STYLE_SEGMENT_IDLE : STYLE_SEGMENT_SELECTED);
   }
 
+  // Role: Sync playback button state with the model.
   private void updateTransportButtons() {
+    // Stage 1: Read current state.
     boolean running = state.isRunning();
     playText.setText(running ? TEXT_RUN : TEXT_HALT);
     playIcon.setText(running ? ICON_PAUSE : ICON_PLAY);
@@ -378,7 +425,9 @@ public class SimulationCockpitController implements SimulationViewController {
     }
   }
 
+  // Role: Sync preset button state with the model.
   private void updateWorkloadButtons() {
+    // Stage 1: Read current state.
     Preset preset = state.getPreset();
     setSelected(workloadTc1Btn, preset == Preset.BASELINE);
     setSelected(workloadTc2Btn, preset == Preset.ACTIVE);

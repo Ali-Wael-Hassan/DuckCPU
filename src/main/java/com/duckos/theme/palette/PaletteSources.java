@@ -15,16 +15,22 @@ import java.util.concurrent.TimeUnit;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+// Role: Reads palette data from system and wallpaper sources.
+
 /** Readers for Noctalia and Xresources palette definitions. */
 final class PaletteSources {
 
   private static final ObjectMapper MAPPER = new ObjectMapper();
 
+  // Role: Initialize PaletteSources.
   private PaletteSources() {
+    // Stage 1: Prepare state.
   }
 
+  // Role: Build a palette snapshot from Noctalia settings.
   static SystemPalette.Snapshot fromNoctalia(Map<String, String> config, Path settings,
       String fallback, Map<String, Map<String, String>> builtIns) {
+    // Stage 1: Prepare state.
     String theme = PalettePaths.normalizeTheme(config.getOrDefault("mode", fallback));
     String source = PalettePaths.trimToNull(config.get("source"));
 
@@ -66,7 +72,9 @@ final class PaletteSources {
     return null;
   }
 
+  // Role: Build a palette snapshot from Xresources.
   static SystemPalette.Snapshot fromXresources(Map<String, Map<String, String>> builtIns) {
+    // Stage 1: Prepare state.
     Path path = PalettePaths.home().resolve(".Xresources");
     if (!Files.isRegularFile(path)) {
       return null;
@@ -151,7 +159,9 @@ final class PaletteSources {
         theme, roles, builtIns);
   }
 
+  // Role: Derive a palette from wallpaper colors.
   private static JsonNode generateFromWallpaper(String image, String scheme) {
+    // Stage 1: Prepare state.
     List<String> command = new ArrayList<>();
     command.add("noctalia");
     command.add("theme");
@@ -177,7 +187,9 @@ final class PaletteSources {
     }
   }
 
+  // Role: Read one palette variant from disk.
   private static Map<String, String> readPaletteVariant(Path path, String theme) {
+    // Stage 1: Prepare state.
     if (!Files.isRegularFile(path)) {
       return null;
     }
@@ -188,7 +200,9 @@ final class PaletteSources {
     }
   }
 
+  // Role: Flatten nested palette JSON into key-value pairs.
   private static Map<String, String> flatten(JsonNode root, String theme) {
+    // Stage 1: Prepare state.
     if (root == null || !root.isObject()) {
       return null;
     }
@@ -213,7 +227,9 @@ final class PaletteSources {
     return roles.isEmpty() ? null : roles;
   }
 
+  // Role: Read one section from a TOML file.
   static Map<String, String> readTomlSection(Path path, String section) {
+    // Stage 1: Prepare state.
     Map<String, String> values = new LinkedHashMap<>();
     if (path == null || !Files.isRegularFile(path)) {
       return values;

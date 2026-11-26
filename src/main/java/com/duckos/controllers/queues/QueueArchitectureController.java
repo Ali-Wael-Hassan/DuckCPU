@@ -2,11 +2,11 @@ package com.duckos.controllers.queues;
 
 import com.duckos.controllers.SimulationViewController;
 
-import com.duckos.model.DemotionMatrixRow;
-import com.duckos.model.HeapEntry;
-import com.duckos.model.PcbRow;
-import com.duckos.model.QueueEntry;
-import com.duckos.model.SimulationChange;
+import com.duckos.data.DemotionMatrixRow;
+import com.duckos.data.HeapEntry;
+import com.duckos.data.PcbRow;
+import com.duckos.data.QueueEntry;
+import com.duckos.enums.SimulationChange;
 import com.duckos.model.state.SimulationState;
 
 import java.util.function.Consumer;
@@ -22,6 +22,8 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+
+// Role: Displays queue, heap, PCB, and demotion internals.
 
 public class QueueArchitectureController implements SimulationViewController {
 
@@ -64,22 +66,31 @@ public class QueueArchitectureController implements SimulationViewController {
   @FXML private TableColumn<DemotionMatrixRow, String> matrixAgingCol;
   @FXML private TableColumn<DemotionMatrixRow, String> matrixDecisionCol;
 
+  // Role: Initialize QueueArchitectureController.
   public QueueArchitectureController() {
+    // Stage 1: Prepare state.
     this(SimulationState.getInstance());
   }
 
+  // Role: Initialize QueueArchitectureController.
   public QueueArchitectureController(SimulationState state) {
+    // Stage 1: Prepare state.
     this.state = state;
   }
 
+  // Role: Register the back callback.
   public void setOnBack(Runnable callback) {
+    // Stage 1: Store the supplied value.
     this.onBack = callback;
   }
 
+  // Role: Wire controls, bind listeners, and apply initial state.
   @FXML
   private void initialize() {
+    // Stage 1: Wire controls and listeners.
     state.addChangeListener(changeListener);
 
+    // Stage 2: Apply initial model state.
     algorithmModeLabel.textProperty().bind(state.algorithmTextProperty());
     cycleLabel.textProperty().bind(state.clockTextProperty());
     activeLockLabel.textProperty().bind(state.executionLockTextProperty());
@@ -97,6 +108,7 @@ public class QueueArchitectureController implements SimulationViewController {
     heapFormulaLabel.textProperty().bind(state.heapFormulaTextProperty());
     dispatchLockLabel.textProperty().bind(state.dispatchLockTextProperty());
 
+    // Stage 2: Apply initial model state.
     configurePcbTable();
     configureMatrixTable();
     demotionTable.setItems(state.getDemotionRows());
@@ -110,7 +122,9 @@ public class QueueArchitectureController implements SimulationViewController {
     highlightCurrentTick();
   }
 
+  // Role: Configure the PCB table columns.
   private void configurePcbTable() {
+    // Stage 1: Create columns.
     pcbPidCol.setCellValueFactory(new PropertyValueFactory<>("pid"));
     pcbStateCol.setCellValueFactory(new PropertyValueFactory<>("state"));
     pcbPcCol.setCellValueFactory(new PropertyValueFactory<>("programCounter"));
@@ -120,7 +134,9 @@ public class QueueArchitectureController implements SimulationViewController {
     pcbTable.setItems(state.getPcbRows());
   }
 
+  // Role: Configure the demotion matrix columns.
   private void configureMatrixTable() {
+    // Stage 1: Create columns.
     matrixTickCol.setCellValueFactory(new PropertyValueFactory<>("tick"));
     matrixRunningCol.setCellValueFactory(new PropertyValueFactory<>("running"));
     matrixTier1Col.setCellValueFactory(new PropertyValueFactory<>("tier1Queue"));
@@ -140,11 +156,15 @@ public class QueueArchitectureController implements SimulationViewController {
     });
   }
 
+  // Role: Highlight the row for the current tick.
   private void highlightCurrentTick() {
+    // Stage 1: Prepare state.
     demotionTable.refresh();
   }
 
+  // Role: Refresh the view after a model change.
   private void onSimulationChanged(SimulationChange change) {
+    // Stage 1: Ignore unrelated changes.
     switch (change) {
       case CONFIG -> {
         renderRing();
@@ -161,17 +181,23 @@ public class QueueArchitectureController implements SimulationViewController {
     }
   }
 
+  // Role: Detach listeners and release view resources.
   @Override
   public void dispose() {
+    // Stage 1: Detach change listeners.
     state.removeChangeListener(changeListener);
   }
 
+  // Role: Return to the cockpit.
   @FXML
   private void goBack() {
+    // Stage 1: Prepare state.
     onBack.run();
   }
 
+  // Role: Render the Tier 1 ring slots.
   private void renderRing() {
+    // Stage 1: Clear old slots.
     if (ringSlots == null) {
       return;
     }
@@ -196,7 +222,9 @@ public class QueueArchitectureController implements SimulationViewController {
     }
   }
 
+  // Role: Render the Tier 2 heap cards.
   private void renderHeap() {
+    // Stage 1: Clear old nodes.
     if (heapEntries == null) {
       return;
     }

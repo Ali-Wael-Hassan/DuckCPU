@@ -16,6 +16,8 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
+// Role: Drives tick playback and animation in the cockpit.
+
 /** Owns the playback ticker and tick animations for the cockpit. */
 final class CockpitPlayback {
 
@@ -38,8 +40,10 @@ final class CockpitPlayback {
   private Timeline playheadMotion;
   private ParallelTransition queuePulse;
 
+  // Role: Initialize CockpitPlayback.
   CockpitPlayback(SimulationState state, Spinner<Integer> speedInput, Region playhead,
       StackPane ganttContainer, VBox tier1Items, VBox tier2Items, CockpitRenderer renderer) {
+    // Stage 1: Prepare state.
     this.state = state;
     this.speedInput = speedInput;
     this.playhead = playhead;
@@ -50,7 +54,9 @@ final class CockpitPlayback {
     this.ticker = createTicker();
   }
 
+  // Role: Start or stop playback.
   void setRunning(boolean running) {
+    // Stage 1: Store the supplied value.
     if (running) {
       ticker.play();
     } else {
@@ -58,7 +64,9 @@ final class CockpitPlayback {
     }
   }
 
+  // Role: Rebuild the playback ticker for the current speed.
   void rebuildTicker() {
+    // Stage 1: Prepare state.
     boolean wasRunning = state.isRunning();
     if (ticker != null) {
       ticker.stop();
@@ -69,7 +77,9 @@ final class CockpitPlayback {
     }
   }
 
+  // Role: Animate the playhead between two ticks.
   void animateTick(int from, int to) {
+    // Stage 1: Prepare state.
     if (playhead == null || ganttContainer == null) {
       return;
     }
@@ -90,7 +100,9 @@ final class CockpitPlayback {
     pulseQueueCards(motion);
   }
 
+  // Role: Cancel all running tick animations.
   void stopTickAnimations() {
+    // Stage 1: Prepare state.
     if (playheadMotion != null) {
       playheadMotion.stop();
       playheadMotion = null;
@@ -101,14 +113,18 @@ final class CockpitPlayback {
     }
   }
 
+  // Role: Detach listeners and release view resources.
   void dispose() {
+    // Stage 1: Detach change listeners.
     if (ticker != null) {
       ticker.stop();
     }
     stopTickAnimations();
   }
 
+  // Role: Create a timeline ticker for playback.
   private Timeline createTicker() {
+    // Stage 1: Prepare state.
     Timeline timeline = new Timeline(
         new KeyFrame(Duration.millis(BASE_TICK_MILLIS / currentSpeed()),
             event -> state.advanceTick()));
@@ -116,12 +132,16 @@ final class CockpitPlayback {
     return timeline;
   }
 
+  // Role: Read the active playback speed.
   private int currentSpeed() {
+    // Stage 1: Prepare state.
     Integer speed = speedInput == null ? null : speedInput.getValue();
     return speed == null ? 1 : Math.max(1, speed);
   }
 
+  // Role: Pulse queue cards while a tick advances.
   private void pulseQueueCards(Duration motion) {
+    // Stage 1: Prepare state.
     if (queuePulse != null) {
       queuePulse.stop();
     }
